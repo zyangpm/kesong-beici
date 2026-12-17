@@ -1,0 +1,17 @@
+{
+  "name": "cet4-beicidao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "四级背词台 · 四级4500 背词工作台（11 个词库模块 + 真题例句 + 选择题 / 拼写 / 错词回炉 + 云端同步 + PWA）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node src/server.js",
+    "dev": "node scripts/build.mjs && node src/server.js",
+    "pack": "node scripts/build.mjs && node scripts/pack.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

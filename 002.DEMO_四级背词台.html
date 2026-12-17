@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>四级4500 · 背词台（离线高保真原型）</title>
+<style>
+/* ==========================================================================
+   四级背词台 · 离线高保真原型
+   配色与组件尺寸全部照 005.源码/app.html 的 :root 变量与 .bar/.word/.btn/.mini
+   抄过来；这里只是把「单机可点」的那部分界面重做一遍，不依赖任何外部文件。
+   ========================================================================== */
+
+/* 变量：与真实源码 app.html 第 12 行一致 */
+:root{--paper:#f6f4ef;--ink:#22201d;--sub:#6b655c;--line:#e3ded3;--teal:#1f4e4a;--teal2:#2f6f68;--warm:#b4552f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+
+/* 电脑上像一台手机（480 居中，四周留灰底），手机上就是整屏 */
+body{background:#e7e3da;color:var(--ink);font-family:-apple-system,"PingFang SC",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+.app{width:100%;max-width:480px;height:100%;max-height:900px;background:var(--paper);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 18px 60px rgba(40,35,25,.22);border-radius:18px}
+@media (max-width:520px),(max-height:820px){
+  body{background:var(--paper)}
+  .app{max-width:none;max-height:none;border-radius:0;box-shadow:none}
+}
+
+/* ---------- 顶部说明条：告诉看的人这是原型，不是真产品 ---------- */
+.proto{display:flex;align-items:flex-start;gap:8px;padding:9px 14px;background:#fffaf0;border-bottom:1px solid #efe1c6;font-size:13px;line-height:1.5;color:#7a6541;flex:0 0 auto}
+.proto .tag{flex:0 0 auto;font-size:13px;font-weight:700;letter-spacing:.02em;background:#f3e3c4;color:#8a6a2f;border-radius:5px;padding:1px 6px;margin-top:1px}
+.proto b{color:#5f4c2c;font-weight:600}
+
+/* ---------- 顶栏（照 .bar）：模块组 / 档位下拉 / 位置 / 进度 / 会-不会 ---------- */
+.bar{padding:9px 14px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px;flex:0 0 auto;background:var(--paper)}
+.bartop{display:flex;align-items:center;gap:10px}
+.modes{display:flex;gap:3px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.mbtn{border:none;background:transparent;color:var(--sub);border-radius:999px;padding:4px 7px;font-size:13px;cursor:pointer;font-family:inherit;flex:0 0 auto;white-space:nowrap}
+.mbtn.on{background:var(--teal);color:#fff}
+.idx{flex:0 0 auto;font-size:13px;color:var(--sub);white-space:nowrap}
+.idx b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.barrow{display:flex;align-items:center;gap:8px}
+#ysel{font-family:inherit;font-size:13px;color:var(--teal);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 9px;flex:0 1 auto;max-width:52%}
+.track{flex:1;min-width:60px;height:5px;background:#e8e3d8;border-radius:3px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--teal2);transition:width .25s}
+.chip{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 9px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;flex:0 0 auto}
+.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chip:active{background:#efeade}
+
+/* ---------- 卡片区（照 main / .word / .ph / .sy / .tr） ---------- */
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px 16px 16px}
+.card{flex:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:6px 0 12px}
+.tierTag{font-size:13px;color:#8a8175;font-weight:600;letter-spacing:.02em;margin-bottom:2px}
+.word{font-size:clamp(34px,10vw,60px);line-height:1.18;letter-spacing:-.02em;color:var(--teal);word-break:break-word;padding:2px 6px 4px}
+.word.hot{color:#a32a1c}
+.ph{margin-top:8px;font-size:16px;color:var(--warm);font-family:Georgia,serif;min-height:20px}
+.sy{margin-top:6px;display:flex;align-items:baseline;gap:12px;justify-content:center;min-height:30px}
+.syx{font-size:clamp(20px,5vw,28px);color:var(--teal);letter-spacing:.08em;font-family:Georgia,serif;opacity:.95;font-weight:500}
+.syx.hot{color:#a32a1c}
+.syc{font-size:13px;color:#9a9184}
+.tr{margin-top:10px;min-height:24px;font-size:15px;line-height:1.7;color:#2b2a27;max-width:100%;text-align:center}
+.tr .pos{color:var(--warm);margin-right:4px}
+.reveal{margin-top:14px;font-size:13px;color:var(--sub);border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;cursor:pointer;font-family:inherit}
+.reveal:active{background:#efeade}
+/* 释义 + 例句：翻面后才出现（默认收起，保持「先回忆再看」的手感） */
+.ans{margin-top:12px;width:100%;max-width:420px;display:none;text-align:left}
+.ans.on{display:block}
+.ans .mean{font-size:15px;line-height:1.7;color:#2b2a27;text-align:center}
+.ans .mean .pos{color:var(--warm);margin-right:4px}
+.sent{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(16,86,79,.05);color:#3f4a53;font-size:13.5px;line-height:1.62}
+.sent b{color:var(--teal);font-weight:600}
+.sent b.hot{color:#a32a1c}
+.sentz{margin-top:5px;padding:0 2px;color:#7b8794;font-size:13px;line-height:1.55}
+.meta{margin-top:8px;min-height:16px;font-size:13px;color:#a89f90;text-align:center}
+
+/* ---------- 选择题 / 拼写（照 .qhint / .qo / .qfb） ---------- */
+/* 选择题里单词照常显示在选项上方（英→中） */
+.qword{font-size:clamp(30px,9vw,46px);line-height:1.2;letter-spacing:-.02em;color:var(--teal);text-align:center;padding:2px 4px 6px;word-break:break-word}
+.qword.hot{color:#a32a1c}
+.qhint{font-size:13px;color:#0f6f66;background:#eef8f5;border:1px solid #cfe8e1;border-radius:10px;padding:7px 10px;margin:2px 0 8px;line-height:1.5;width:100%;max-width:420px;text-align:left}
+.qhint b{color:#a32a1c}
+.quiz{width:100%;max-width:420px}
+.qolist{display:flex;flex-direction:column;gap:8px}
+.qo{display:flex;align-items:flex-start;gap:9px;border:1px solid #dfe5e8;background:#fff;border-radius:11px;padding:11px 13px;font-size:15px;line-height:1.45;color:#23323a;cursor:pointer;text-align:left}
+.qo .qk{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#eef2f4;color:#5b6a73;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.qo .qz{flex:1 1 auto}
+.qo.ok{border-color:#1f8a6f;background:#e9f7f1}
+.qo.ok .qk{background:#1f8a6f;color:#fff}
+.qo.bad{border-color:#b23a2b;background:#fdeceb}
+.qo.bad .qk{background:#b23a2b;color:#fff}
+.qo.dim{opacity:.55}
+.qo.lock{pointer-events:none}
+.qfb{margin:9px 0;font-size:14px;line-height:1.55;border-radius:10px;padding:9px 11px;text-align:left}
+.qfb.good{background:#e9f7f1;border:1px solid #b8e0d1;color:#156a55}
+.qfb.badf{background:#fdeceb;border:1px solid #f0c4bf;color:#8f2c1f}
+.qfb b{font-weight:700}
+/* 拼写区 */
+.spz{width:100%;max-width:420px}
+.spz .big{text-align:center;font-size:30px;font-weight:700;letter-spacing:1px;color:#23323a}
+.spz .zh{text-align:center;font-size:19px;line-height:1.6;color:#23323a;padding:6px 4px 2px}
+.spz .blindtip{text-align:center;font-size:13px;color:#b4552f;margin-top:4px}
+#spzIn{display:block;width:100%;max-width:320px;margin:14px auto 12px;padding:13px 14px;font-size:19px;border:1.5px solid #cfe0dc;border-radius:12px;text-align:center;letter-spacing:1px;font-family:Georgia,serif;outline:none;background:#fff;color:#23323a}
+#spzIn:focus{border-color:var(--teal2)}
+#spzChk{display:block;width:100%;max-width:320px;margin:0 auto;padding:13px;border-radius:12px;border:0;background:#0f6f66;color:#fff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+#spzChk:active{background:#0b5a53}
+
+/* ---------- 底部操作区（照 footer / .actions / .btn / .tools / .mini） ---------- */
+footer{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fbf9f4;flex:0 0 auto}
+.actions{display:flex;gap:12px}
+.btn{flex:1;border:none;border-radius:14px;padding:16px 0;font-size:18px;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:.03em;transition:transform .06s,filter .06s}
+.no{background:#f7e5db;color:#b4552f}
+.yes{background:#e0ebe7;color:#2f6f68}
+.btn:active{transform:scale(.985);filter:brightness(.96)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;justify-content:center}
+.mini{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:10px;padding:6px 9px;font-size:13px;cursor:pointer;font-family:inherit}
+.mini:active{background:#efeade}
+.mini.qzbig{font-size:13.5px;font-weight:700;padding:7px 13px;color:#fff;background:var(--teal);border-color:var(--teal);box-shadow:0 2px 8px rgba(15,111,102,.22)}
+.mini.qzbig:active{background:#0b5a53}
+.hint{font-size:13px;color:#a89f90;text-align:center;padding:6px 0 0;line-height:1.5}
+
+/* ---------- 浮层：音色面板 / 快捷键面板（照 #vbox #vcard .vrow .keyset .kscard） ---------- */
+.mask{position:fixed;inset:0;background:rgba(18,28,28,.42);display:none;align-items:center;justify-content:center;z-index:99;padding:18px}
+.mask.on{display:flex}
+.dlg{background:#fbf9f1;border-radius:16px;padding:16px 16px 12px;width:min(92vw,420px);max-height:80vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.2);font-family:-apple-system,"PingFang SC",system-ui,sans-serif}
+.dlg h3{margin:0 0 4px;font-size:15px;color:var(--teal)}
+.dlg .vhint{font-size:13px;color:var(--sub);margin-bottom:6px;line-height:1.5}
+.vcols{display:flex;gap:10px}
+.vcol{flex:1;min-width:0}
+.vsec{font-size:13px;color:var(--sub);margin:8px 0 4px}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:10px;cursor:pointer;font-size:13px;background:#fff;border:1px solid #e7e1d3;margin-bottom:5px}
+.vrow.on{background:rgba(16,86,79,.1);color:var(--teal);font-weight:600;border-color:#cfe0dc}
+.vrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .ck{flex:0 0 auto;font-size:13px;color:var(--teal);font-weight:700}
+.nat{font-size:13px;color:#fff;background:#0f6a60;border-radius:5px;padding:1px 4px;margin-left:5px;vertical-align:1px;font-weight:600}
+.vnow{margin:10px 2px 2px;padding:8px 10px;background:#f6f3ea;border-radius:9px;color:#4b3a2a;font-size:13px;line-height:1.55}
+.vfoot{display:flex;justify-content:flex-end;margin-top:10px}
+
+/* 快捷键面板（照 .ksrow） */
+.ksbody{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ksrow{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid #e7e1d3;border-radius:9px}
+.ksn{flex:1;font-size:13.5px;color:#2f322e}
+.ksk{min-width:70px;text-align:center;font-size:13px;padding:4px 9px;border-radius:7px;background:#f1f5f3;color:#0f5f55;border:1px solid #d9e4de;font-weight:600}
+
+/* ---------- toast（照 #toast） ---------- */
+#toastWrap{position:absolute;left:0;right:0;bottom:178px;display:flex;justify-content:center;pointer-events:none}
+#toast{background:#2b2a27;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;max-width:86%;line-height:1.45;text-align:center}
+#toast.on{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 顶部说明条：一句讲清这是离线原型 -->
+  <div class="proto">
+    <span class="tag">离线原型</span>
+    <span><b>这是离线原型</b>：内置 20 个示例词，用于演示界面与操作手感。完整版请打开 005.源码 里的 app.html。</span>
+  </div>
+
+  <!-- 顶栏：模块切换 / 档位下拉 / 当前位置 / 进度条 / 会·不会计数 -->
+  <div class="bar">
+    <div class="bartop">
+      <div class="modes" id="modes">
+        <button class="mbtn on" data-m="base">4500正序</button>
+        <button class="mbtn" data-m="p1">Passage 1</button>
+        <button class="mbtn" data-m="lxycore">刘晓燕核心词</button>
+        <button class="mbtn" data-m="lxylisten">听力词</button>
+        <button class="mbtn" data-m="lxytr">翻译热词</button>
+      </div>
+      <span class="idx" id="idx"><b>1</b> / <span id="total">20</span></span>
+    </div>
+    <div class="barrow">
+      <select id="ysel">
+        <option value="all">全部 20 词</option>
+        <option value="hi">高频 ≥10次 6 词</option>
+        <option value="mid">高频 5-9次 7 词</option>
+        <option value="ex">有原文例句 14 词</option>
+      </select>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <button class="chip" id="openNo">不会 <b id="cntNo">0</b></button>
+      <button class="chip" id="openYes">会 <b id="cntYes">0</b></button>
+    </div>
+  </div>
+
+  <!-- 中间：单词卡；选择题 / 拼写时把这三块内容换掉，壳子不动 -->
+  <main id="main">
+    <!-- ① 普通卡片 -->
+    <div class="card" id="cardView">
+      <div class="tierTag" id="tierTag">全部词</div>
+      <div class="word" id="word">—</div>
+      <div class="ph" id="ph"></div>
+      <div class="sy" id="sy"></div>
+      <button class="reveal" id="reveal">显示释义（空格）</button>
+      <div class="ans" id="ans">
+        <div class="tr" id="tr"></div>
+        <div class="sent" id="sent"></div>
+        <div class="sentz" id="sentz"></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <!-- ② 选择题 -->
+    <div class="card" id="quizView" style="display:none;justify-content:flex-start">
+      <div class="qword" id="qword">—</div>
+      <div class="qhint" id="qhint"></div>
+      <div class="quiz" id="quiz"></div>
+    </div>
+
+    <!-- ③ 拼写 -->
+    <div class="card" id="spzView" style="display:none;justify-content:flex-start">
+      <div class="qhint" id="spzHint"></div>
+      <div class="spz" id="spzBox"></div>
+    </div>
+  </main>
+
+  <!-- 底部：两个大按钮 + 工具栏 -->
+  <footer>
+    <div class="actions">
+      <button class="btn no" id="btnNo">不会　1</button>
+      <button class="btn yes" id="btnYes">会　2</button>
+    </div>
+    <div class="tools" id="tools">
+      <button class="mini" id="prev">← 上一词</button>
+      <button class="mini" id="next">下一词 →</button>
+      <button class="mini qzbig" id="qzbtn">选择题</button>
+      <button class="mini qzbig" id="spzbtn">拼写</button>
+      <button class="mini" id="sayw">词</button>
+      <button class="mini" id="auto">自动读</button>
+      <button class="mini" id="voice">音色</button>
+      <button class="mini" id="ksbtn">⌨ 键</button>
+    </div>
+    <div class="hint" id="hint">1 不会 / 2 会 · ← → 翻词 · 空格 看释义 · 进度只存在这一次打开里</div>
+  </footer>
+
+  <!-- 气泡提示 -->
+  <div id="toastWrap"><div id="toast"></div></div>
+
+  <!-- 音色面板 -->
+  <div class="mask" id="vbox">
+    <div class="dlg">
+      <h3>朗读音色</h3>
+      <div class="vhint">点一行立刻换用。第一项是「在线美音（有道发音）」，原型里只做选择与打勾，不发网络请求。</div>
+      <div class="vcols">
+        <div class="vcol">
+          <div class="vsec">英文（读句子和单词）</div>
+          <div id="enList"></div>
+        </div>
+        <div class="vcol">
+          <div class="vsec">中文（读译文）</div>
+          <div id="zhList"></div>
+        </div>
+      </div>
+      <div class="vnow" id="vnow"></div>
+      <div class="vfoot"><button class="mini" id="vclose">关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 快捷键面板 -->
+  <div class="mask" id="ksbox">
+    <div class="dlg">
+      <h3>快捷键</h3>
+      <div class="vhint">和完整版默认键位一致，原型里不改键、只列出。</div>
+      <div class="ksbody" id="ksbody"></div>
+      <div class="vfoot"><button class="mini" id="ksclose">关闭</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   ① 数据：20 个真实四级高频词（音标 / 词性 / 中文 / 例句中英 / 真题次数）
+   ct = 真题里出现的次数（用来分「高频≥10」「5-9」两档），ex = 有原文例句
+   ========================================================================== */
+const WORDS = [
+  {w:'abandon',   ph:'əˈbændən',    syl:'a·ban·don',   pos:'vt.', cn:'放弃；抛弃；遗弃',      ct:14, ex:1,
+   s:'They had to <b>abandon</b> the plan for lack of money.', z:'由于缺钱，他们不得不放弃这个计划。'},
+  {w:'absorb',    ph:'əbˈsɔːb',     syl:'ab·sorb',     pos:'vt.', cn:'吸收；吸引（注意）',     ct:8,  ex:1,
+   s:'Plants <b>absorb</b> carbon dioxide from the air.', z:'植物从空气中吸收二氧化碳。'},
+  {w:'abstract',  ph:'ˈæbstrækt',   syl:'ab·stract',   pos:'a./n.', cn:'抽象的；摘要',        ct:6,  ex:0,
+   s:'The idea is too <b>abstract</b> for most readers.', z:'这个概念对多数读者来说太抽象了。'},
+  {w:'accompany', ph:'əˈkʌmpəni',   syl:'ac·com·pa·ny',pos:'vt.', cn:'陪伴；伴随；为…伴奏',   ct:12, ex:1,
+   s:'Children must be <b>accompanied</b> by an adult.', z:'儿童必须由成人陪同。'},
+  {w:'accumulate',ph:'əˈkjuːmjəleɪt',syl:'ac·cu·mu·late',pos:'vt./vi.',cn:'积累；积聚',        ct:5,  ex:1,
+   s:'Dust had <b>accumulated</b> on the old books.', z:'旧书上积满了灰尘。'},
+  {w:'adequate',  ph:'ˈædɪkwət',    syl:'ad·e·quate',  pos:'a.', cn:'足够的；适当的',         ct:11, ex:0,
+   s:'The room is <b>adequate</b> for two people.', z:'这个房间住两个人够用了。'},
+  {w:'adjust',    ph:'əˈdʒʌst',     syl:'ad·just',     pos:'vt./vi.',cn:'调整；适应',           ct:9,  ex:1,
+   s:'It took him a month to <b>adjust</b> to city life.', z:'他花了一个月才适应城市生活。'},
+  {w:'apparent',  ph:'əˈpærənt',    syl:'ap·par·ent',  pos:'a.', cn:'明显的；表面上的',         ct:7,  ex:1,
+   s:'It was <b>apparent</b> that she was very tired.', z:'很明显她非常累了。'},
+  {w:'appreciate',ph:'əˈpriːʃieɪt', syl:'ap·pre·ci·ate',pos:'vt.', cn:'感激；欣赏；领会',      ct:16, ex:1,
+   s:'I really <b>appreciate</b> your help with the report.', z:'我非常感谢你帮我做这份报告。'},
+  {w:'attempt',   ph:'əˈtempt',     syl:'at·tempt',    pos:'vt./n.',cn:'尝试；试图；企图',       ct:13, ex:0,
+   s:'He made no <b>attempt</b> to hide his anger.', z:'他丝毫没有掩饰自己的怒气。'},
+  {w:'benefit',   ph:'ˈbenɪfɪt',    syl:'ben·e·fit',   pos:'n./vt.',cn:'利益；好处；有益于',      ct:18, ex:1,
+   s:'Regular exercise will <b>benefit</b> your health.', z:'经常锻炼对你的健康有好处。'},
+  {w:'capable',   ph:'ˈkeɪpəbl',    syl:'ca·pa·ble',   pos:'a.', cn:'有能力的；能够的',         ct:10, ex:1,
+   s:'She is <b>capable</b> of running the whole team.', z:'她有能力带领整个团队。'},
+  {w:'concentrate',ph:'ˈkɒnsntreɪt',syl:'con·cen·trate',pos:'vi./vt.',cn:'集中；专心；浓缩',    ct:8,  ex:0,
+   s:'I cannot <b>concentrate</b> with the TV on.', z:'电视开着我没法专心。'},
+  {w:'confident', ph:'ˈkɒnfɪdənt',  syl:'con·fi·dent', pos:'a.', cn:'自信的；确信的',           ct:12, ex:1,
+   s:'He felt <b>confident</b> about passing the exam.', z:'他对通过考试很有信心。'},
+  {w:'contribute',ph:'kənˈtrɪbjuːt',syl:'con·trib·ute',pos:'vt./vi.',cn:'贡献；捐助；促成',     ct:15, ex:1,
+   s:'Everyone <b>contributed</b> something to the party.', z:'每个人都为这次聚会出了一份力。'},
+  {w:'decline',   ph:'dɪˈklaɪn',    syl:'de·cline',    pos:'vi./n.',cn:'下降；衰退；谢绝',        ct:17, ex:1,
+   s:'Sales <b>declined</b> sharply last winter.', z:'去年冬天销量大幅下降。'},
+  {w:'efficient', ph:'ɪˈfɪʃnt',     syl:'ef·fi·cient', pos:'a.', cn:'高效的；效率高的',         ct:9,  ex:0,
+   s:'We need a more <b>efficient</b> way to do this.', z:'我们需要一种更高效的做法。'},
+  {w:'emphasize', ph:'ˈemfəsaɪz',   syl:'em·pha·size', pos:'vt.', cn:'强调；着重',              ct:6,  ex:1,
+   s:'The teacher <b>emphasized</b> the importance of reading.', z:'老师强调了阅读的重要性。'},
+  {w:'essential', ph:'ɪˈsenʃl',     syl:'es·sen·tial', pos:'a./n.',cn:'必要的；本质的；要素',     ct:19, ex:1,
+   s:'Sleep is <b>essential</b> for good health.', z:'睡眠对健康是必不可少的。'},
+  {w:'generate',  ph:'ˈdʒenəreɪt',  syl:'gen·er·ate',  pos:'vt.', cn:'产生；引起；发电',          ct:7,  ex:0,
+   s:'The new factory will <b>generate</b> 500 jobs.', z:'这家新工厂将创造 500 个岗位。'}
+];
+
+/* 五个模块：真实版每个模块的规模不一样，这里只换标题与词数（词库不换） */
+const MODES = {
+  base:      {name:'4500正序',      total:4487},
+  p1:        {name:'Passage 1',     total:356},
+  lxycore:   {name:'刘晓燕核心词',  total:1260},
+  lxylisten: {name:'听力词',        total:292},
+  lxytr:     {name:'翻译热词',      total:88}
+};
+
+/* 档位（真实源码 TIER_NAMES 的文案） */
+const TIERS = {
+  all: {name:'全部词',        test:()=>true},
+  hi:  {name:'高频 ≥10 次',   test:w=>w.ct>=10},
+  mid: {name:'高频 5-9 次',   test:w=>w.ct>=5&&w.ct<=9},
+  ex:  {name:'有原文例句的词', test:w=>!!w.ex}
+};
+
+/* 快捷键面板要列的 10 个键（与真实源码 KEY_LABELS 一致） */
+const KEY_ROWS = [
+  ['←','上一词'], ['→','下一词'], ['空格','看释义'], ['1','不会'], ['2','会'],
+  ['3','选择题 C'], ['4','选择题 D'], ['z','译文'], ['s','朗读'], ['a','自动读']
+];
+
+/* ==========================================================================
+   ② 状态：全部存在内存里（刷新即清空，原型不写 localStorage）
+   ========================================================================== */
+const S = {
+  mode:'base',
+  tier:'all',
+  list:[],         // 当前档位过滤后的词下标
+  pos:0,           // 当前是这一档的第几个
+  marks:{},        // 拼写 → 'yes' / 'no'
+  revealed:false,  // 释义是否已翻开
+  view:'card',     // card / quiz / spz
+  autoRead:false,
+  quiz:null,       // {opts:[],ans:number,picked:number,done:bool}
+  spz:null,        // {answered:bool,ok:bool,input:string}
+  voiceEn:'online',
+  voiceZh:'zh-ting'
+};
+
+/* ==========================================================================
+   ③ 小工具：取元素、气泡提示、当前词
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('on'), 2000);
+}
+function cur(){ return WORDS[S.list[S.pos]] || null; }
+
+/* 按当前档位重新算一遍词表；档位切换后位置回到第一个 */
+function rebuildList(){
+  const test = TIERS[S.tier].test;
+  S.list = WORDS.map((w,i)=>i).filter(i=>test(WORDS[i]));
+  S.pos = 0;
+  S.revealed = false;
+}
+
+/* ==========================================================================
+   ④ 画卡片：单词 / 音标 / 音节 / 释义 / 例句 / 位置 / 进度条 / 计数
+   ========================================================================== */
+function paint(){
+  const w = cur();
+  if(!w) return;
+
+  /* 档位标题 + 模块词数（切模块、切档位都会变） */
+  $('tierTag').textContent = MODES[S.mode].name + ' · ' + TIERS[S.tier].name + ' · 正式版 ' + MODES[S.mode].total + ' 词';
+
+  /* 单词：真题出现 ≥5 次的标成暖红（真实版同一个规则） */
+  const wd = $('word');
+  wd.textContent = w.w;
+  wd.classList.toggle('hot', w.ct >= 5);
+
+  $('ph').textContent = '/' + w.ph + '/';
+  $('sy').innerHTML = '<span class="syx' + (w.ct>=5?' hot':'') + '">' + w.syl + '</span>' +
+                      '<span class="syc">' + w.syl.split('·').length + ' 音节</span>';
+
+  /* 位置与进度条（形如 12 / 20，与真实源码一致） */
+  $('idx').innerHTML = '<b>' + (S.pos+1) + '</b> / <span id="total">' + S.list.length + '</span>';
+  $('fill').style.width = ((S.pos+1) / Math.max(1,S.list.length) * 100).toFixed(2) + '%';
+
+  /* 释义 + 例句（翻开后才出现，保持「先想再看」） */
+  $('tr').innerHTML = '<span class="pos">' + w.pos + '</span>' + w.cn;
+  $('sent').innerHTML = w.s;
+  $('sentz').textContent = w.z;
+  $('ans').classList.toggle('on', S.revealed);
+  $('reveal').hidden = S.revealed;
+  $('meta').textContent = '示例词 · 真题累计出现 ' + w.ct + ' 次';
+
+  paintCounts();
+  syncBottom();
+}
+
+/* 顶部「会 N · 不会 M」：按拼写去重 */
+function paintCounts(){
+  let yes = 0, no = 0;
+  Object.keys(S.marks).forEach(k => { if(S.marks[k]==='yes') yes++; else no++; });
+  $('cntYes').textContent = yes;
+  $('cntNo').textContent = no;
+}
+
+/* 底部两个大按钮的文案随视图切换（照真实源码的写法） */
+function syncBottom(){
+  const no = $('btnNo'), yes = $('btnYes');
+  if(S.view === 'quiz'){
+    no.textContent = '✕ 退出选择题';
+    yes.textContent = (S.quiz && S.quiz.done) ? '下一题 →' : '选出答案后继续';
+    yes.disabled = !(S.quiz && S.quiz.done);
+    yes.style.opacity = (S.quiz && S.quiz.done) ? 1 : .55;
+  } else if(S.view === 'spz'){
+    no.textContent = '✕ 退出拼写';
+    yes.textContent = (S.spz && S.spz.answered) ? '下一题 →' : '看答案（算不会）';
+    yes.disabled = false;
+    yes.style.opacity = 1;
+  } else {
+    no.textContent = '不会　1';
+    yes.textContent = '会　2';
+    yes.disabled = false;
+    yes.style.opacity = 1;
+  }
+}
+
+/* 三个视图的显隐 */
+function showView(v){
+  S.view = v;
+  $('cardView').style.display = (v==='card') ? '' : 'none';
+  $('quizView').style.display = (v==='quiz') ? '' : 'none';
+  $('spzView').style.display  = (v==='spz')  ? '' : 'none';
+  $('tools').style.display = (v==='card') ? '' : 'none';
+  syncBottom();
+}
+/* ==========================================================================
+   ⑤ 翻词：上一词 / 下一词；到头不动，只给一句提示
+   ========================================================================== */
+function go(d){
+  if(S.list.length <= 1){ toast('这一档只有 1 个词'); return; }
+  const n = S.pos + d;
+  if(n < 0){ toast('已经是第一个词了'); return; }
+  if(n > S.list.length - 1){ toast('这一档 ' + S.list.length + ' 个词已经背完了'); return; }
+  S.pos = n;
+  S.revealed = false;
+  if(S.view === 'quiz'){ buildQuiz(); }
+  if(S.view === 'spz'){ buildSpz(); }
+  paint();
+  if(S.autoRead) speak();
+}
+
+/* 翻开 / 收起释义 */
+function toggleReveal(){
+  if(S.view !== 'card'){ toast('先退出选择题 / 拼写再看释义'); return; }
+  S.revealed = !S.revealed;
+  $('ans').classList.toggle('on', S.revealed);
+  $('reveal').hidden = S.revealed;
+  if(S.revealed){ toast('释义已展开，再点一下收起'); } else { toast('释义已收起'); }
+}
+
+/* ==========================================================================
+   ⑥ 判定「不会 / 会」：记进内存，计数实时更新，然后自动下一词
+   ========================================================================== */
+function mark(kind){
+  const w = cur(); if(!w) return;
+  S.marks[w.w] = kind;
+  paintCounts();
+  const txt = kind === 'yes' ? '会' : '不会';
+  if(S.pos >= S.list.length - 1){
+    toast('「' + txt + '」已记下 · 这一档最后一个词');
+    paint();
+    return;
+  }
+  toast('「' + txt + '」已记下，自动下一词');
+  S.pos++;
+  S.revealed = false;
+  if(S.autoRead) speak();
+  paint();
+}
+
+/* ==========================================================================
+   ⑦ 朗读：优先用系统语音（不联网也能读），没有就提示
+   ========================================================================== */
+function speak(){
+  const w = cur(); if(!w) return;
+  try{
+    if(!window.speechSynthesis) throw 0;
+    const u = new SpeechSynthesisUtterance(w.w);
+    u.lang = 'en-US'; u.rate = .92;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    toast('朗读：' + w.w);
+  }catch(e){
+    toast('这台设备没有可用的英文语音，原型里只做提示');
+  }
+}
+/* 自动读开关：开了之后每翻一个词自动念一遍 */
+function toggleAuto(){
+  S.autoRead = !S.autoRead;
+  $('auto').classList.toggle('on', S.autoRead);
+  $('auto').style.background = S.autoRead ? 'var(--teal)' : '#fff';
+  $('auto').style.color = S.autoRead ? '#fff' : 'var(--sub)';
+  $('auto').style.borderColor = S.autoRead ? 'var(--teal)' : 'var(--line)';
+  toast('自动读：' + (S.autoRead ? '开（翻词自动念）' : '关'));
+}
+/* ==========================================================================
+   ⑧ 选择题：4 个中文选项，1~4 或点击作答，答对变绿、答错变红并指出正确项
+   ========================================================================== */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function makeQuiz(w){
+  /* 正确项 = 本词中文；干扰项 = 其它词的中文里随机取 3 个 */
+  const pool = WORDS.filter(x => x.w !== w.w).map(x => x.pos + ' ' + x.cn);
+  const opts = [w.pos + ' ' + w.cn];
+  while(opts.length < 4 && pool.length){
+    const k = Math.floor(Math.random() * pool.length);
+    opts.push(pool.splice(k,1)[0]);
+  }
+  /* 洗牌（保证正确答案不总在 A） */
+  for(let i = opts.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return {opts:opts, ans:opts.indexOf(w.pos + ' ' + w.cn), picked:-1, done:false};
+}
+
+function buildQuiz(){
+  const w = cur(); if(!w) return;
+  S.quiz = makeQuiz(w);
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const w = cur(), q = S.quiz, box = $('quiz');
+  const letters = 'ABCD';
+  const letters_n = w.w.replace(/[^A-Za-z]/g,'').length;
+
+  /* 题面上的单词（英→中） */
+  const qw = $('qword');
+  qw.textContent = w.w;
+  qw.classList.toggle('hot', w.ct >= 5);
+
+  if(!q.done){
+    $('qhint').style.display = '';
+    $('qhint').innerHTML = '🎯 选择题 · 英→中　提示：首字母 <b>' + w.w[0].toUpperCase() + '</b> · ' + letters_n + ' 字母 · 真题 <b>' + w.ct + '</b> 次';
+  } else {
+    $('qhint').style.display = 'none';
+  }
+
+  let h = '';
+  if(q.done){
+    const ok = q.picked === q.ans;
+    h += '<div class="qfb ' + (ok ? 'good' : 'badf') + '">' +
+      (ok ? '✓ 选对了 · <b>' + esc(q.opts[q.ans]) + '</b>'
+          : '✗ 你选了 <b>' + letters[q.picked] + '</b>，正确是 <b>' + letters[q.ans] + '</b>：<b>' + esc(q.opts[q.ans]) + '</b>') +
+      '</div>';
+  }
+  h += '<div class="qolist">' + q.opts.map(function(z,i){
+    let cls = 'qo';
+    if(q.done){
+      if(i === q.ans) cls += ' ok lock';
+      else if(i === q.picked) cls += ' bad lock';
+      else cls += ' dim lock';
+    }
+    return '<div class="' + cls + '" data-i="' + i + '"><span class="qk">' + letters[i] + '</span><span class="qz">' + esc(z) + '</span></div>';
+  }).join('') + '</div>';
+  box.innerHTML = h;
+
+  Array.prototype.forEach.call(box.querySelectorAll('.qo'), function(el){
+    el.onclick = function(){ pickQuiz(Number(el.getAttribute('data-i'))); };
+  });
+}
+
+function pickQuiz(i){
+  const q = S.quiz, w = cur();
+  if(!q || q.done) return;
+  q.picked = i; q.done = true;
+  const ok = (i === q.ans);
+  /* 选择结果也计入顶部计数：答对记「会」，答错记「不会」 */
+  S.marks[w.w] = ok ? 'yes' : 'no';
+  paintCounts();
+  renderQuiz();
+  syncBottom();
+  toast(ok ? '答对了，记「会」' : '答错了，记「不会」');
+}
+
+function quizNext(){
+  if(S.pos >= S.list.length - 1){
+    exitQuiz(true);
+    toast('选择题做完：最后一题了');
+    return;
+  }
+  S.pos++;
+  buildQuiz();
+  paint();
+}
+
+function enterQuiz(){
+  if(S.list.length < 4){ toast('这一档词太少，凑不出 4 个选项'); return; }
+  S.revealed = false;
+  showView('quiz');
+  buildQuiz();
+  paint();
+  toast('选择题：按 1~4 或点选项作答');
+}
+function exitQuiz(keep){
+  showView('card');
+  S.quiz = null;
+  paint();
+  if(!keep) toast('已退出选择题');
+}
+
+/* ==========================================================================
+   ⑨ 拼写：给中文和首字母提示，自己把英文拼出来；回车或「提交」判分
+   ========================================================================== */
+function buildSpz(){
+  S.spz = {answered:false, ok:false, input:''};
+  renderSpz();
+}
+
+function renderSpz(){
+  const w = cur(), s = S.spz, box = $('spzBox');
+  if(!w || !s) return;
+  $('spzHint').textContent = '凭记忆把英文拼出来（首字母和字母数给你了）';
+
+  if(s.answered){
+    box.innerHTML =
+      '<div class="qfb ' + (s.ok ? 'good' : 'badf') + '">' +
+        (s.ok ? '✓ 拼对了' : '✗ 你写的是 <b>' + esc(s.input || '（空）') + '</b>') +
+        '<div style="margin-top:6px;font-size:26px;font-weight:700;letter-spacing:1px">' + esc(w.w) + '</div>' +
+      '</div>' +
+      '<div class="zh">' + esc(w.pos + ' ' + w.cn) + '</div>' +
+      '<div style="text-align:center;color:#5b6b73;margin-top:6px;font-size:13px">/' + esc(w.ph) + '/</div>';
+  } else {
+    const letters_n = w.w.replace(/[^A-Za-z]/g,'').length;
+    box.innerHTML =
+      '<div class="zh">' + esc(w.pos + ' ' + w.cn) + '</div>' +
+      '<div class="blindtip">首字母 ' + w.w[0].toUpperCase() + ' · 共 ' + letters_n + ' 个字母</div>' +
+      '<input id="spzIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="在这里拼英文">' +
+      '<button id="spzChk">提交</button>';
+    const inp = $('spzIn');
+    inp.focus();
+    inp.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter'){ ev.preventDefault(); checkSpz(); }
+    });
+    $('spzChk').onclick = checkSpz;
+  }
+  syncBottom();
+}
+
+function checkSpz(){
+  const w = cur(); if(!w || !S.spz || S.spz.answered) return;
+  const val = ($('spzIn') && $('spzIn').value) || '';
+  const norm = x => String(x == null ? '' : x).toLowerCase().replace(/[^a-z]/g,'');
+  judgeSpz(norm(val) !== '' && norm(val) === norm(w.w), val);
+}
+
+/* 判分：拼对记「会」，拼错记「不会」（和真实源码同一套口径） */
+function judgeSpz(ok, val){
+  const w = cur(); if(!w || !S.spz) return;
+  S.spz.answered = true; S.spz.ok = ok; S.spz.input = val;
+  S.marks[w.w] = ok ? 'yes' : 'no';
+  paintCounts();
+  renderSpz();
+  toast(ok ? '拼写正确，记「会」' : '拼写错误，记「不会」');
+}
+function peekSpz(){
+  const w = cur(); if(!w || !S.spz) return;
+  if(S.spz.answered){ spzNext(); return; }
+  judgeSpz(false, '（看了答案）');
+}
+function spzNext(){
+  if(S.pos >= S.list.length - 1){ exitSpz(true); toast('拼写做完：最后一题了'); return; }
+  S.pos++;
+  S.revealed = false;
+  buildSpz();
+  paint();
+}
+function enterSpz(){
+  S.revealed = false;
+  showView('spz');
+  buildSpz();
+  paint();
+  toast('拼写：看着中文把英文打一遍');
+}
+function exitSpz(keep){
+  showView('card');
+  S.spz = null;
+  paint();
+  if(!keep) toast('已退出拼写');
+}
+/* ==========================================================================
+   ⑩ 音色面板：英文 / 中文两栏，第一项固定「在线美音（有道发音）」，选中打勾
+   ========================================================================== */
+const VOICES = {
+  en:[
+    {id:'online', name:'在线美音（有道发音）', nat:0},
+    {id:'samantha', name:'Samantha', nat:0},
+    {id:'aria', name:'Microsoft Aria', nat:1},
+    {id:'google', name:'Google US English', nat:0}
+  ],
+  zh:[
+    {id:'zh-ting', name:'婷婷 Ting-Ting', nat:0},
+    {id:'zh-mei', name:'美佳 Mei-Jia', nat:0},
+    {id:'zh-xiao', name:'Microsoft 晓晓', nat:1}
+  ]
+};
+
+function renderVoice(){
+  const mk = (list, curId, which) => list.map(function(v){
+    const on = (v.id === curId);
+    return '<div class="vrow' + (on ? ' on' : '') + '" data-l="' + which + '" data-id="' + v.id + '">' +
+      '<span class="nm">' + v.name + (v.nat ? '<span class="nat">自然</span>' : '') + '</span>' +
+      '<span class="ck">' + (on ? '✓' : '') + '</span></div>';
+  }).join('');
+
+  $('enList').innerHTML = mk(VOICES.en, S.voiceEn, 'en');
+  $('zhList').innerHTML = mk(VOICES.zh, S.voiceZh, 'zh');
+
+  const enName = (VOICES.en.find(v => v.id === S.voiceEn) || VOICES.en[0]).name;
+  const zhName = (VOICES.zh.find(v => v.id === S.voiceZh) || VOICES.zh[0]).name;
+  $('vnow').innerHTML = '当前实际在用：英文 → ' + enName + '<br>中文 → ' + zhName;
+
+  document.querySelectorAll('#vbox .vrow').forEach(function(r){
+    r.onclick = function(){
+      const id = r.getAttribute('data-id');
+      if(r.getAttribute('data-l') === 'en') S.voiceEn = id; else S.voiceZh = id;
+      renderVoice();
+      toast('音色已切换：' + (VOICES[r.getAttribute('data-l')].find(v => v.id === id) || {}).name);
+    };
+  });
+}
+
+/* ==========================================================================
+   ⑪ 快捷键面板：列出 10 个键
+   ========================================================================== */
+function renderKeys(){
+  $('ksbody').innerHTML = KEY_ROWS.map(function(r){
+    return '<div class="ksrow"><span class="ksn">' + r[1] + '</span><span class="ksk">' + r[0] + '</span></div>';
+  }).join('');
+}
+
+/* ==========================================================================
+   ⑫ 键盘：← → 翻词 / 空格 看释义 / 1 2 判定 / 3 4 选择题 C D / z s a
+   ========================================================================== */
+document.addEventListener('keydown', function(e){
+  /* 正在输入框里打字：只让回车提交，其它键不抢 */
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+    if(e.key === 'Enter' && S.view === 'spz'){ e.preventDefault(); checkSpz(); }
+    return;
+  }
+  /* 浮层打开时只认 Esc */
+  const vbox = $('vbox'), ksbox = $('ksbox');
+  if(vbox.classList.contains('on') || ksbox.classList.contains('on')){
+    if(e.key === 'Escape'){ vbox.classList.remove('on'); ksbox.classList.remove('on'); }
+    return;
+  }
+
+  const k = e.key;
+
+  /* 选择题：1~4 直接选 ABCD */
+  if(S.view === 'quiz' && /^[1-4]$/.test(k)){
+    e.preventDefault();
+    pickQuiz(Number(k) - 1);
+    return;
+  }
+
+  if(k === 'ArrowLeft'){ e.preventDefault(); go(-1); return; }
+  if(k === 'ArrowRight'){ e.preventDefault(); go(1); return; }
+  if(k === ' '){ e.preventDefault(); toggleReveal(); return; }
+  if(k === '1'){ if(S.view === 'card') mark('no'); return; }
+  if(k === '2'){ if(S.view === 'card') mark('yes'); return; }
+  if(k === '3' || k === '4'){ toast('3 / 4 是选择题里选 C / D，先点「选择题」'); return; }
+  if(k === 'z'){
+    if(!S.revealed){ toast('先按空格看释义，再按 z 看例句译文'); return; }
+    const z = $('sentz');
+    const hid = z.style.display === 'none';
+    z.style.display = hid ? '' : 'none';
+    toast(hid ? '译文已显示' : '译文已隐藏');
+    return;
+  }
+  if(k === 's'){ e.preventDefault(); speak(); return; }
+  if(k === 'a'){ e.preventDefault(); toggleAuto(); return; }
+});
+
+/* ==========================================================================
+   ⑬ 顶栏：模块切换（只换标题与词数）/ 档位下拉（真的过滤示例词）
+   ========================================================================== */
+document.querySelectorAll('#modes .mbtn').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('#modes .mbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    S.mode = b.getAttribute('data-m');
+    /* 换模块时把选择题 / 拼写收掉，回到卡片 */
+    if(S.view !== 'card') showView('card');
+    paint();
+    toast('已切到「' + MODES[S.mode].name + '」：正式版 ' + MODES[S.mode].total + ' 词');
+  };
+});
+
+/* 档位下拉：文案带上这一档的真实示例词数 */
+function fillTierSelect(){
+  const counts = {};
+  Object.keys(TIERS).forEach(function(t){
+    counts[t] = WORDS.filter(TIERS[t].test).length;
+  });
+  const opt = $('ysel').options;
+  opt[0].textContent = '全部 ' + counts.all + ' 词';
+  opt[1].textContent = '高频 ≥10次 ' + counts.hi + ' 词';
+  opt[2].textContent = '高频 5-9次 ' + counts.mid + ' 词';
+  opt[3].textContent = '有原文例句 ' + counts.ex + ' 词';
+}
+
+$('ysel').onchange = function(){
+  S.tier = this.value;
+  rebuildList();
+  if(S.view === 'quiz'){ buildQuiz(); } else if(S.view === 'spz'){ buildSpz(); }
+  paint();
+  toast('档位：' + TIERS[S.tier].name + '（' + S.list.length + ' 个示例词）');
+};
+
+/* ==========================================================================
+   ⑭ 底部按钮：按视图分发
+   ========================================================================== */
+$('btnNo').onclick = function(){
+  if(S.view === 'quiz'){ exitQuiz(false); return; }
+  if(S.view === 'spz'){ exitSpz(false); return; }
+  mark('no');
+};
+$('btnYes').onclick = function(){
+  if(S.view === 'quiz'){ if(S.quiz && S.quiz.done) quizNext(); return; }
+  if(S.view === 'spz'){ peekSpz(); return; }
+  mark('yes');
+};
+
+/* 工具栏 */
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('qzbtn').onclick = () => { if(S.view === 'card') enterQuiz(); else exitQuiz(false); };
+$('spzbtn').onclick = () => { if(S.view === 'card') enterSpz(); else exitSpz(false); };
+$('sayw').onclick = speak;
+$('auto').onclick = toggleAuto;
+$('voice').onclick = function(){ renderVoice(); $('vbox').classList.add('on'); };
+$('ksbtn').onclick = function(){ renderKeys(); $('ksbox').classList.add('on'); };
+$('vclose').onclick = () => $('vbox').classList.remove('on');
+$('ksclose').onclick = () => $('ksbox').classList.remove('on');
+[$('vbox'), $('ksbox')].forEach(function(m){
+  m.onclick = function(ev){ if(ev.target === m) m.classList.remove('on'); };
+});
+
+/* 点卡片任意处 = 翻面；点按钮不触发翻面 */
+$('cardView').onclick = function(ev){
+  if(ev.target.closest('button')) return;
+  toggleReveal();
+};
+
+/* 顶栏「不会 / 会」两个 chip：原型里只提示清单在完整版里 */
+$('openNo').onclick = function(){
+  if(!Object.keys(S.marks).length){ toast('还没标过词：点「不会 1」标几个试试'); return; }
+  toast('完整版里这里打开「不会清单」，原型只做计数');
+};
+$('openYes').onclick = function(){
+  if(!Object.keys(S.marks).length){ toast('还没标过词：点「会 2」标几个试试'); return; }
+  toast('完整版里这里打开「会的清单」，原型只做计数');
+};
+
+/* ==========================================================================
+   ⑮ 启动
+   ========================================================================== */
+rebuildList();
+fillTierSelect();
+renderKeys();
+renderVoice();
+showView('card');
+paint();
+$('hint').textContent = '1 不会 / 2 会 · ← → 翻词 · 空格 看释义 · 点卡片也能翻面';
+</script>
+
+</body>
+</html>

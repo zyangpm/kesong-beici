@@ -1,0 +1,20 @@
+{
+  "name": "四级背词台 · 四级4500",
+  "short_name": "背词台",
+  "description": "四级 4500 词 + 刘晓燕词表 + 历年真题例句，选择题 / 拼写 / 错词回炉，进度自动存档与同步。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#faf7f0",
+  "theme_color": "#0f6f66",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

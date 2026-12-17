@@ -1,0 +1,170 @@
+{
+ "version": "v100",
+ "kind": "applet",
+ "title": "应用文 · 零思考万能模板",
+ "intro": "非市面烂大街套话 · 两大专精模块 + 一大终极万能兜底 · 整段直接套用（总词数 130–140 词）。适用：通知 / 报告 / 建议信 / 申请信 / 邀请函 / 推荐信。",
+ "cores": [
+  {
+   "key": "A",
+   "name": "措施与建议型",
+   "cure": "专治：提建议、给解决措施、谈如何改善、报告对策",
+   "en": "To effectively address 【核心问题/主题】, several practical and targeted measures should be put into action. First and foremost, raising public awareness through campus campaigns and online platforms is essential, as a clear understanding motivates people to change their daily habits. Furthermore, relevant departments ought to provide better facilities and clearer guidelines, making it much easier for everyone to take concrete steps in practice. Equally important is encouraging peer supervision and regular feedback, which ensures that these positive efforts can be sustained over time. Ultimately, only by combining individual initiative with effective support can we make a real and lasting difference.",
+   "zh": "为了有效解决【核心问题/主题】，应当采取几项切实可行且有针对性的措施。首先，通过校园宣传活动和网络平台提高大家的意识至关重要，因为清晰的认知能促使人们改变日常习惯。此外，相关部门应当提供更好的设施和更明确的指导，让大家在实践中更容易采取具体行动。同样重要的是鼓励同伴监督和定期反馈，这能确保这些积极的努力得以长期坚持。归根结底，只有将个人主动性与有效支持结合起来，我们才能带来真正而持久的改变。",
+   "lines": [
+    {
+     "en": "To effectively address 【核心问题/主题】, several practical and targeted measures should be put into action.",
+     "zh": "为了有效解决【核心问题/主题】，应当采取几项切实可行且有针对性的措施。"
+    },
+    {
+     "en": "First and foremost, raising public awareness through campus campaigns and online platforms is essential, as a clear understanding motivates people to change their daily habits.",
+     "zh": "首先，通过校园宣传活动和网络平台提高大家的意识至关重要，因为清晰的认知能促使人们改变日常习惯。"
+    },
+    {
+     "en": "Furthermore, relevant departments ought to provide better facilities and clearer guidelines, making it much easier for everyone to take concrete steps in practice.",
+     "zh": "此外，相关部门应当提供更好的设施和更明确的指导，让大家在实践中更容易采取具体行动。"
+    },
+    {
+     "en": "Equally important is encouraging peer supervision and regular feedback, which ensures that these positive efforts can be sustained over time.",
+     "zh": "同样重要的是鼓励同伴监督和定期反馈，这能确保这些积极的努力得以长期坚持。"
+    },
+    {
+     "en": "Ultimately, only by combining individual initiative with effective support can we make a real and lasting difference.",
+     "zh": "归根结底，只有将个人主动性与有效支持结合起来，我们才能带来真正而持久的改变。"
+    }
+   ]
+  },
+  {
+   "key": "B",
+   "name": "介绍与推荐型",
+   "cure": "专治：介绍学校、介绍活动/课程、推荐对象、邀请函、申请信",
+   "en": "What makes 【学校/活动/推荐对象】 truly stand out is its unique combination of rich resources and a supportive environment. First and foremost, it offers well-structured programs and distinctive features that cater to diverse interests and practical needs. Furthermore, participants have ample opportunities to engage in hands-on activities and interact with knowledgeable peers, which effectively bridges the gap between theory and real-world experience. Equally impressive is the vibrant and inclusive atmosphere, inspiring everyone involved to explore their full potential and pursue continuous growth. Undoubtedly, it will provide an unforgettable experience and bring lasting benefits to all.",
+   "zh": "让【学校/活动/推荐对象】真正脱颖而出的是其丰富资源与支持性环境的独特结合。首先，它提供结构完善的课程/项目和鲜明的特色，能够满足不同的兴趣和实际需求。此外，参与者有充足的机会参加实践活动并与学识渊博的伙伴交流，这有效地架起了理论与现实经验之间的桥梁。同样令人印象深刻的是充满活力且包容的氛围，激励着每一位参与者发掘自身潜能并追求持续成长。毫无疑问，它将提供难忘的体验，并为所有人带来持久的益处。",
+   "lines": [
+    {
+     "en": "What makes 【学校/活动/推荐对象】 truly stand out is its unique combination of rich resources and a supportive environment.",
+     "zh": "让【学校/活动/推荐对象】真正脱颖而出的是其丰富资源与支持性环境的独特结合。"
+    },
+    {
+     "en": "First and foremost, it offers well-structured programs and distinctive features that cater to diverse interests and practical needs.",
+     "zh": "首先，它提供结构完善的课程/项目和鲜明的特色，能够满足不同的兴趣和实际需求。"
+    },
+    {
+     "en": "Furthermore, participants have ample opportunities to engage in hands-on activities and interact with knowledgeable peers, which effectively bridges the gap between theory and real-world experience.",
+     "zh": "此外，参与者有充足的机会参加实践活动并与学识渊博的伙伴交流，这有效地架起了理论与现实经验之间的桥梁。"
+    },
+    {
+     "en": "Equally impressive is the vibrant and inclusive atmosphere, inspiring everyone involved to explore their full potential and pursue continuous growth.",
+     "zh": "同样令人印象深刻的是充满活力且包容的氛围，激励着每一位参与者发掘自身潜能并追求持续成长。"
+    },
+    {
+     "en": "Undoubtedly, it will provide an unforgettable experience and bring lasting benefits to all.",
+     "zh": "毫无疑问，它将提供难忘的体验，并为所有人带来持久的益处。"
+    }
+   ]
+  },
+  {
+   "key": "C",
+   "name": "终极万能兜底型",
+   "cure": "专治：A 和 B 都套不上、或者考场大脑空白不知写什么时直接硬套",
+   "en": "Actually, 【核心关键词/主题】 plays an indispensable role in enriching campus life and fostering personal growth. To make the most of it, several practical aspects are worth highlighting. First and foremost, thorough preparation and clear planning lay a solid foundation, ensuring that every step moves in the right direction. Furthermore, active participation and mutual communication bridge the gap between theory and practice, which brings fresh perspectives and lasting inspiration. Equally important is maintaining a positive attitude when facing unexpected challenges, as persistence always turns potential obstacles into valuable opportunities. Ultimately, such meaningful efforts will not only broaden our horizons, but also leave a profound and rewarding impact on everyone involved.",
+   "zh": "事实上，【核心关键词/主题】在丰富校园生活和促进个人成长方面起着不可或缺的作用。为了充分发挥其价值，有几个切实可行的方面值得强调。首先，充分的准备和清晰的规划奠定了坚实的基础，确保每一步都朝着正确的方向迈进。此外，积极的参与和相互的交流架起了理论与实践之间的桥梁，带来了全新的视角和持久的启发。同样重要的是，在面对突发挑战时保持积极的态度，因为坚持总能将潜在的障碍转化为宝贵的机遇。归根结底，这些有意义的努力不仅能拓宽我们的视野，还能给所有参与者留下深刻而有益的影响。",
+   "lines": [
+    {
+     "en": "Actually, 【核心关键词/主题】 plays an indispensable role in enriching campus life and fostering personal growth.",
+     "zh": "事实上，【核心关键词/主题】在丰富校园生活和促进个人成长方面起着不可或缺的作用。"
+    },
+    {
+     "en": "To make the most of it, several practical aspects are worth highlighting.",
+     "zh": "为了充分发挥其价值，有几个切实可行的方面值得强调。"
+    },
+    {
+     "en": "First and foremost, thorough preparation and clear planning lay a solid foundation, ensuring that every step moves in the right direction.",
+     "zh": "首先，充分的准备和清晰的规划奠定了坚实的基础，确保每一步都朝着正确的方向迈进。"
+    },
+    {
+     "en": "Furthermore, active participation and mutual communication bridge the gap between theory and practice, which brings fresh perspectives and lasting inspiration.",
+     "zh": "此外，积极的参与和相互的交流架起了理论与实践之间的桥梁，带来了全新的视角和持久的启发。"
+    },
+    {
+     "en": "Equally important is maintaining a positive attitude when facing unexpected challenges, as persistence always turns potential obstacles into valuable opportunities.",
+     "zh": "同样重要的是，在面对突发挑战时保持积极的态度，因为坚持总能将潜在的障碍转化为宝贵的机遇。"
+    },
+    {
+     "en": "Ultimately, such meaningful efforts will not only broaden our horizons, but also leave a profound and rewarding impact on everyone involved.",
+     "zh": "归根结底，这些有意义的努力不仅能拓宽我们的视野，还能给所有参与者留下深刻而有益的影响。"
+    }
+   ]
+  }
+ ],
+ "forms": [
+  {
+   "no": "①",
+   "name": "通知 Notice",
+   "pick": "介绍活动亮点 → 优先【模块 B】；通用兜底 → 【模块 C】",
+   "zh": "兹定于【时间】在【地点】举办【活动名称】。……（粘模块 B 或 C）……有意参加的同学欢迎报名。",
+   "en": "Notice\nA 【活动名称】 activity will be held at 【地点】 on 【时间】. 【粘模块 B 或模块 C，第一句关键词填 this upcoming event；粘完约 134 词】 Those interested are welcome to take part in it.",
+   "sign": "The Student Union\n【日期，如 Dec. 12th, 2026】"
+  },
+  {
+   "no": "②",
+   "name": "报告 Report",
+   "pick": "给对策 → 【模块 A】；介绍情况 → 【模块 B】；拿不准 → 【模块 C】",
+   "zh": "老师您好，以下是我关于【主题】的报告。……（按方向粘模块 A/B/C）……总之，我们应高度重视此事并立即行动。",
+   "en": "Dear teacher,\nHere is my report on 【主题】. 【给对策粘 A；介绍情况粘 B；实在想不到直接粘模块 C 兜底；粘完约 133 词】 To sum up, we should attach great importance to this matter and act right now.",
+   "sign": "Yours,\n【你的名字】"
+  },
+  {
+   "no": "③",
+   "name": "建议信 Proposal",
+   "pick": "给具体措施 → 优先【模块 A】；通用兜底 → 【模块 C】",
+   "zh": "尊敬的先生/女士，我写信就【主题】提出几点可行建议。……（粘模块 A 或 C）……希望我的建议能有所帮助。",
+   "en": "Dear Sir or Madam,\nI am writing to put forward some practical proposals about 【主题】. 【粘模块 A 或模块 C，第一句关键词填 this issue 或照抄主题词；粘完约 136 词】 I hope my suggestions will be of some help.",
+   "sign": "Yours sincerely,\n【你的名字】"
+  },
+  {
+   "no": "④",
+   "name": "申请信 Application",
+   "pick": "夸平台/岗位 → 【模块 B】；聊个人态度与规划 → 【模块 C】",
+   "zh": "尊敬的先生/女士，我写信申请【岗位/机会】。……（粘模块 B 或 C）……如能考虑我的申请，不胜感激。",
+   "en": "Dear Sir or Madam,\nI am writing to apply for 【岗位/机会】. 【夸对方平台粘模块 B（填 this program）；聊自身规划与态度粘模块 C（填 taking on this role）；粘完约 136 词】 I would appreciate it if you could consider my application.",
+   "sign": "Yours sincerely,\n【你的名字】"
+  },
+  {
+   "no": "⑤",
+   "name": "邀请函 Invitation",
+   "pick": "介绍活动/学校吸引对方 → 优先【模块 B】；通用兜底 → 【模块 C】",
+   "zh": "亲爱的【对方姓名】，我诚挚邀请您参加/参观【活动/学校】。……（粘模块 B 或 C）……期待您的到来。",
+   "en": "Dear 【对方姓名】,\nI am writing to sincerely invite you to join 【活动/学校】. 【粘模块 B 或模块 C，第一句关键词填 our university / this event；粘完约 134 词】 We are looking forward to your arrival.",
+   "sign": "Yours sincerely,\n【你的名字】"
+  },
+  {
+   "no": "⑥",
+   "name": "推荐信 Recommend",
+   "pick": "推荐学校/课程/社团 → 优先【模块 B】；通用兜底 → 【模块 C】",
+   "zh": "亲爱的朋友，我想向你推荐【推荐对象/学校】。……（粘模块 B 或 C）……希望它能给你带来好的体验。",
+   "en": "Dear friend,\nI'd like to recommend 【推荐对象/学校】 to you. 【粘模块 B 或模块 C，第一句关键词填 our university / this club / this book；粘完约 133 词】 I hope it will bring you a good experience and real help.",
+   "sign": "Yours sincerely,\n【你的名字】"
+  }
+ ],
+ "lookup": [
+  {
+   "task": "提建议 / 给措施 / 解决某问题 / 调查报告对策",
+   "pick": "【模块 A】措施与建议型",
+   "fill": "填 this issue 或题干问题词（如 food waste）。从宣传意识、设施支持、同伴监督三层给措施，具体扎实，不空洞。"
+  },
+  {
+   "task": "介绍学校 / 推荐社团书籍 / 发邀请函 / 活动通知",
+   "pick": "【模块 B】介绍与推荐型",
+   "fill": "填 our university / this event / this club。从特色项目、实践交流、包容氛围三层夸出高级感，介绍学校直接满分契合。"
+  },
+  {
+   "task": "A 和 B 都套不上 / 写申请信聊个人规划 / 考场脑子空白",
+   "pick": "【模块 C】终极万能兜底型",
+   "fill": "填 this activity / taking on this role 或直接照抄题目英文词。从充分规划、积极交流、保持积极心态三层兜底，六类全通、绝不卡壳。"
+  }
+ ],
+ "rules": [
+  "标题规则（务必看清题干）：① 题目没有写 entitled / with the title 时，千万不要自己加标题；② 题目写了 entitled... 时，一字不差抄题干给的标题；③ 只有通知必须在第一行居中写 Notice 作为标题。",
+  "适用边界：本套模板专为上述 6 类应用文打造；若是感谢信、道歉信切勿硬套。考试时格式错（如通知加了 Dear、书信忘了落款）会直接扣档，请务必核对首尾格式。"
+ ]
+}

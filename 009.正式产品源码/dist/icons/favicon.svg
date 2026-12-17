@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="四级背词台">
+  <rect width="128" height="128" rx="28" fill="#0f6a60"/>
+  <circle cx="64" cy="64" r="27" fill="none" stroke="#f7f4ec" stroke-width="13" stroke-linecap="round" stroke-dasharray="141 29" transform="rotate(-15 64 64)"/>
+  <circle cx="64" cy="64" r="8" fill="#d8b37a"/>
+</svg>

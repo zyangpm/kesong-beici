@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>四级4500 · 背词台</title>
+<meta name="theme-color" content="#0f6f66">
+<meta name="description" content="四级 4500 词 + 刘晓燕词表 + 历年真题例句，自带选择题、拼写、错词回炉、云端同步。">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="boot" style="position:fixed;inset:0;z-index:99999;background:#faf7f0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-family:-apple-system,"PingFang SC",system-ui,sans-serif"><div id="bootTxt" style="font-size:15px;color:#857c6e">正在载入词库…</div><div style="width:140px;height:6px;background:#e8e0d1;border-radius:4px;overflow:hidden"><div style="width:35%;height:100%;background:#0f6f66;border-radius:4px"></div></div></div>
+
+<div class="bar">
+  <div class="ywrap" id="ywrap" style="display:none"><select id="ysel"></select></div>
+  <select id="msel" class="msel"><option value="base">4500 正序</option><option value="p1">Passage 1</option><option value="p2">Passage 2</option><option value="long">长篇阅读</option><option value="lxytr">刘晓燕 翻译热词</option><option value="lxycore">刘晓燕 四级核心词</option><option value="lxylisten">刘晓燕 听力词</option><option value="lxy1260">刘晓燕 1260核心词</option><option value="lxypred">四级翻译预测</option><option value="pmat">长篇阅读·段落匹配</option><option value="essay">议论文模板</option><option value="applet">应用文模板</option></select>
+  <div class="modes" id="modes"><button class="mbtn on" data-m="base">4500 正序</button><button class="mbtn" data-m="p1">Passage 1</button><button class="mbtn" data-m="p2">Passage 2</button><button class="mbtn" data-m="long">长篇阅读</button><button class="mbtn" data-m="lxytr">刘晓燕·热词</button><button class="mbtn" data-m="lxycore">刘晓燕·核心词</button><button class="mbtn" data-m="lxylisten">刘晓燕·听力</button><button class="mbtn" data-m="lxy1260">刘晓燕·1260词</button><button class="mbtn" data-m="lxypred">翻译预测</button><button class="mbtn" data-m="pmat">段落匹配</button><button class="mbtn" data-m="essay">议论文</button><button class="mbtn" data-m="applet">应用文</button></div>
+  <span id="tierTag" style="font-size:12px;color:#8a8175;letter-spacing:0;margin-right:8px;font-weight:600"></span><span id="idx"><b>1</b> / <span id="total">0</span></span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <button class="chip" id="openNo">不会 <b id="cntNo">0</b></button>
+  <button class="chip" id="openYes">会 <b id="cntYes">0</b></button>
+</div>
+<main id="main">
+  <div class="word" id="word">—</div>
+  <div class="ph" id="ph"></div>
+  <div class="sy" id="sy"></div>
+  <div class="meta" id="meta"></div>
+  <div class="comp" id="comp"></div>
+  <div class="sent" id="sent"></div>
+  <div class="sentz" id="sentz"></div>
+  <div class="tr" id="tr"></div>
+  <div class="qhint" id="qhint" style="display:none"></div>
+  <div class="quiz" id="quiz" style="display:none"></div>
+  <button class="reveal" id="reveal">显示释义（空格）</button>
+</main>
+
+<section id="pred">
+  <div class="pdtop">
+    <div class="pdtabs" id="pdTabs">
+      <button class="pdt on" data-v="article">整篇对照</button>
+      <button class="pdt" data-v="sent">句子练</button>
+      <button class="pdt" data-v="word">生词</button>
+      <button class="pdt" data-v="rec">记录</button>
+    </div>
+    <div class="pdnav">
+      <button class="mini" id="pdPrev">←</button>
+      <span id="pdPos">1 / 11</span>
+      <button class="mini" id="pdNext">→</button>
+    </div>
+  </div>
+  <div class="pdbody" id="pdBody"></div>
+</section>
+
+<section id="mat">
+  <div class="pdtop">
+    <div class="pdtabs" id="matTabs">
+      <button class="pdt on" data-mv="p">字母段落</button>
+      <button class="pdt" data-mv="q">题目 36–45</button>
+      <button class="pdt" data-mv="w">我标的词</button>
+      <button class="pdt" data-mv="r">记录</button>
+    </div>
+    <div class="pdnav">
+      <button class="mini" id="matPrev">←</button>
+      <span id="matPos">1 / 12</span>
+      <button class="mini" id="matNext">→</button>
+    </div>
+  </div>
+  <div class="matwrap">
+    <div class="matsel"><select id="mSet"></select></div>
+    <div class="pdbody" id="matBody"></div>
+    <div class="matfoot" id="matFoot"></div>
+  </div>
+</section>
+
+<section id="essay">
+  <div class="pdtop">
+    <div class="pdtabs" id="essayTabs">
+      <button class="pdt on" data-ev="paras">模板范文</button>
+      <button class="pdt" data-ev="blanks">15 个空怎么填</button>
+      <button class="pdt" data-ev="mine">我的生词</button>
+    </div>
+  </div>
+  <div class="pdbody" id="essayBody"></div>
+</section>
+
+<section id="applet">
+  <div class="pdtop">
+    <div class="pdtabs" id="appletTabs">
+      <button class="pdt on" data-av="cores">三核主体</button>
+      <button class="pdt" data-av="forms">六大文体</button>
+      <button class="pdt" data-av="mine">我的生词</button>
+      <button class="pdt" data-av="lookup">速查防雷</button>
+    </div>
+  </div>
+  <div class="pdbody" id="appletBody"></div>
+</section>
+
+<footer>
+  <div class="actions">
+    <button class="btn no" id="btnNo">不会　1</button>
+    <button class="btn yes" id="btnYes">会　2</button>
+  </div>
+  <div class="tools">
+    <button class="mini" id="prev">← 上一词</button><button class="mini qzbig" id="qzbtn">选择题</button><button class="mini qzbig" id="spzbtn" style="margin-left:6px">拼写</button>
+    <button class="mini" id="review">错词回炉</button><button class="mini" id="sayw">词</button><button class="mini" id="auto">自动读</button><button class="mini" id="voice">音色</button>
+    <button class="mini" id="jump">跳转</button><button class="mini" id="ksbtn">⌨ 键</button><button class="mini" id="reset">重置</button>
+  </div>
+  <div class="hint">1 不会 / 2 会 · 进度自动保存、自动同步 · 换设备打开自动更新</div>
+</footer>
+<div id="toast"></div>
+<div id="qp" style="display:none"><div class="qpcard"><div class="qph"><h3 id="qph3">选择题 · 选题源</h3><span class="qpc" id="qpClose">关闭</span></div><div id="qpBody"></div></div></div>
+<div id="ask"><div class="card"><h3 id="askTitle">跳转</h3><input id="askInput" placeholder="序号或单词"><div class="row2"><button class="cancel" id="askCancel">取消</button><button class="ok" id="askOk">确定</button></div></div></div>
+
+<div class="panel" id="panel">
+  <header>
+    <div class="tabs">
+      <button class="tab" id="tabNo">不会清单</button>
+      <button class="tab" id="tabYes">会的清单</button>
+    </div>
+    <button class="mini" id="closePanel">关闭</button>
+  </header>
+  <div class="list" id="panelList"></div>
+</div>
+
+<div class="keyset" id="keyset">
+  <div class="kscard">
+    <div class="kshead"><b>快捷键设置</b><span class="ksx" id="ksClose">关闭</span></div>
+    <div class="ksbody" id="ksbody"></div>
+    <div class="ksfoot"><button class="mini" id="ksDef">恢复默认</button><span class="kstip">点「改」后按一下你要的键 · Esc 取消</span></div>
+  </div>
+</div>
+
+<!-- 主逻辑：由 src/web/01..09 九个模块拼接构建而来（见 scripts/build.mjs），构建产物是 app.js -->
+<script src="app.js"></script>
+<script>requestAnimationFrame(function(){var b=document.getElementById('boot');if(b){b.style.transition='opacity .18s';b.style.opacity='0';setTimeout(function(){b.style.display='none'},200);}});</script>
+<script>/* SheetJS 0.18.5 (Apache-2.0) 已拆到外部 xlsx.js：首屏不再编译这 881KB，点导出时才加载。 */
+var __XLSX_PROMISE__ = null;
+function ensureXlsx(){
+  if(typeof XLSX !== 'undefined') return Promise.resolve(XLSX);
+  if(__XLSX_PROMISE__) return __XLSX_PROMISE__;
+  __XLSX_PROMISE__ = new Promise(function(resolve, reject){
+    var s = document.createElement('script');
+    s.src = 'xlsx.js';
+    s.onload = function(){ if(typeof XLSX !== 'undefined'){ resolve(XLSX); } else { __XLSX_PROMISE__ = null; reject(new Error('XLSX unavailable')); } };
+    s.onerror = function(){ __XLSX_PROMISE__ = null; reject(new Error('xlsx.js load failed')); };
+    document.head.appendChild(s);
+  });
+  return __XLSX_PROMISE__;
+}
+</script>
+<script>
+/* PWA：注册 Service Worker，可「加到主屏」、断网也能打开已看过的词库（只在 http/https 下生效） */
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

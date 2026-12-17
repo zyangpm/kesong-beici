@@ -1,0 +1,284 @@
+{
+ "version": "v100",
+ "kind": "essay",
+ "title": "议论文 · 极简稳妥模板",
+ "intro": "模板三 ChatGPT 极简稳妥模板：上手最快、零容错。三段背熟，15 个空按下面指南往话题上套。",
+ "paras": [
+  {
+   "head": "第一段（背景引入 + 驳论观点）",
+   "sent": [
+    {
+     "en": "In an era characterized by 【①时代背景】, 【②核心话题】 has become increasingly important in our daily lives.",
+     "zh": "在一个以【①时代背景】为特征的时代，【②核心话题】在我们的日常生活中变得越来越重要。"
+    },
+    {
+     "en": "A common misconception is that 【③错误观点】.",
+     "zh": "一个常见的错误观念是【③错误观点】。"
+    },
+    {
+     "en": "Admittedly, 【④让步内容】.",
+     "zh": "诚然，【④让步内容】。"
+    },
+    {
+     "en": "However, this view overlooks a fundamental fact: 【⑤核心观点】.",
+     "zh": "然而，这种观点忽略了一个基本事实：【⑤核心观点】。"
+    }
+   ]
+  },
+  {
+   "head": "第二段（核心论证 + 举例递进）",
+   "sent": [
+    {
+     "en": "To begin with, 【⑥第一个主要好处】.",
+     "zh": "首先，【⑥第一个主要好处】。"
+    },
+    {
+     "en": "At a deeper level, it helps us develop 【⑦深层能力】, which is essential for personal growth.",
+     "zh": "从更深层次来看，它帮助我们培养【⑦深层能力】，而这对个人成长至关重要。"
+    },
+    {
+     "en": "Consider the case of 【⑧具体例子】.",
+     "zh": "以【⑧具体例子】为例。"
+    },
+    {
+     "en": "This example clearly demonstrates that 【⑨例子说明的道理】.",
+     "zh": "这个例子清楚地说明了【⑨例子说明的道理】。"
+    },
+    {
+     "en": "More importantly, 【⑩第二个主要好处】.",
+     "zh": "更重要的是，【⑩第二个主要好处】。"
+    },
+    {
+     "en": "Ultimately, 【⑪长远意义】, shaping not only what we do but also who we become.",
+     "zh": "最终，【⑪长远意义】，它塑造的不仅是我们所做的事情，也塑造了我们最终成为怎样的人。"
+    }
+   ]
+  },
+  {
+   "head": "第三段（总结 + 建议 + 金句升华）",
+   "sent": [
+    {
+     "en": "In essence, what truly matters is not 【⑫表面现象】, but 【⑬深层本质】.",
+     "zh": "本质上，真正重要的不是【⑫表面现象】，而是【⑬深层本质】。"
+    },
+    {
+     "en": "Only by 【⑭具体行动】 can we make meaningful progress.",
+     "zh": "只有通过【⑭具体行动】，我们才能取得有意义的进步。"
+    },
+    {
+     "en": "As the saying goes, the future belongs to those who are willing to 【⑮升华行动】.",
+     "zh": "正如俗话所说，未来属于那些愿意【⑮升华行动】的人。"
+    }
+   ]
+  }
+ ],
+ "blanks": [
+  {
+   "no": "①",
+   "title": "时代背景",
+   "src": "In an era characterized by ___,（在一个以……为特征的时代）",
+   "fn": "给话题一个「为什么现在值得说」的时代理由。",
+   "opts": [
+    "技术层：the rapid development of technology and AI（技术与 AI 的快速发展）",
+    "生活层：fast-paced life and an endless flow of information（快节奏生活与源源不断的信息）",
+    "竞争层：fierce competition among college students（大学生之间的激烈竞争）",
+    "社会层：a fast-changing society and closer global connections（快速变化的社会与更紧密的全球联系）"
+   ],
+   "ex": "the rapid development of technology and AI（技术与 AI 的快速发展）",
+   "tip": "只能填名词短语；前面已有 In an era characterized by，不能再写 an age of..."
+  },
+  {
+   "no": "②",
+   "title": "核心话题",
+   "src": "___ has become increasingly important in our daily lives.（……在我们的日常生活中变得越来越重要）",
+   "fn": "把题干中心词变成句子主语，接住「越来越重要」。",
+   "opts": [
+    "AI in college study（大学学习中的 AI）",
+    "the short-video industry（短视频行业）",
+    "English as a compulsory course（英语作为必修课）"
+   ],
+   "ex": "AI in college study（大学学习中的 AI）",
+   "tip": "主语单复数要和 has/have 对上；「是否应该」型把 important 改成 has aroused heated discussion"
+  },
+  {
+   "no": "③",
+   "title": "错误观点",
+   "src": "A common misconception is that ___.（一个常见的错误观念是……）",
+   "fn": "立一个「看起来站得住」的对立立场，给④让步留空间、给⑤留反驳靶子。",
+   "opts": [
+    "无用派：it is useless or a waste of time（没用，是浪费时间）",
+    "有害派：it does more harm than good（坏处大于好处）",
+    "替代派：it can replace our own thinking（能替代我们思考）",
+    "特权派：it only belongs to experts（只属于专家）"
+   ],
+   "ex": "short videos bring nothing but harm（短视频只有害处）",
+   "tip": "错误观点必须「真有人这么说」；假到没人信，④的让步就站不住，⑤也反驳不动"
+  },
+  {
+   "no": "④",
+   "title": "让步",
+   "src": "Admittedly, ___.（诚然，……）",
+   "fn": "承认对方立场里唯一合理的那一点，显得你公正。",
+   "opts": [
+    "只承认「短期、表面、有限」的好——省时、省力、方便",
+    "it does save us time（确实省时间）",
+    "it does bring some short-term convenience（确实带来一些短期便利）",
+    "it may seem easier at first（一开始看着更省事）"
+   ],
+   "ex": "it does bring some short-term convenience（确实带来一些短期便利）",
+   "tip": "一句就停；写两句等于自己驳自己。省时/方便这类最安全"
+  },
+  {
+   "no": "⑤",
+   "title": "核心观点",
+   "src": "However, this view overlooks a fundamental fact: ___.（然而，这种观点忽略了一个基本事实：……）",
+   "fn": "一句定调，后面两段全围着它转。最好用「不是 A，而是 B」。",
+   "opts": [
+    "工具/替代：it is a helper for our thinking, not a replacement（是思考的帮手，不是替代品）",
+    "用法/内容：its value depends on how we use it（价值取决于我们怎么用）",
+    "习惯/条件：the key is the habit behind it（关键是它背后的习惯）",
+    "关系/平衡：the two are not enemies but partners（两者不是敌人，是伙伴）"
+   ],
+   "ex": "good content and good habits decide whether it helps or hurts（内容好坏、习惯好坏决定它帮人还是害人）",
+   "tip": "⑤必须和③正面撞；③说无用/有害，⑤就得说有用在哪、害在哪。对不上就是两张皮"
+  },
+  {
+   "no": "⑥",
+   "title": "第一个好处",
+   "src": "To begin with, ___.（首先，……）",
+   "fn": "讲最表层、最具体的好——省时、省力、方便、快。",
+   "opts": [
+    "方向：时间 / 钱 / 效率 / 便利",
+    "it saves us time on boring tasks（省下做枯燥任务的时间）",
+    "it costs almost nothing（几乎不花钱）",
+    "it makes learning faster and easier（让学习更快、更容易）",
+    "it spreads useful knowledge quickly（快速传播有用的知识）"
+   ],
+   "ex": "it spreads useful knowledge quickly（快速传播有用的知识）",
+   "tip": "别在这里讲「塑造人格」，那是⑪的活；⑥要具体到能算出来"
+  },
+  {
+   "no": "⑦",
+   "title": "深层能力",
+   "src": "At a deeper level, it helps us develop ___, which is essential for personal growth.（更深一层，它帮我们培养……，这对个人成长至关重要）",
+   "fn": "把好处升一格，落到「能力」上。",
+   "opts": [
+    "方向：判断力 / 自律 / 专注 / 沟通 / 协作",
+    "self-discipline and independent thinking（自律与独立思考）",
+    "the ability to stay calm and focused（保持冷静与专注的能力）",
+    "communication and cooperation skills（沟通与协作能力）"
+   ],
+   "ex": "self-discipline and independent thinking（自律与独立思考）",
+   "tip": "必须是名词短语（develop 后面）；两个名词并列最有分量，别写动词"
+  },
+  {
+   "no": "⑧",
+   "title": "例子",
+   "src": "Consider the case of ___.（以……为例）",
+   "fn": "给一个具体能看见画面的场景——一个人＋一个动作＋一个结果。",
+   "opts": [
+    "方向：一个学生 / 一次考试 / 一周 / 一个班 / 一个平台",
+    "a student who lets AI write his paper and fails the final exam（让 AI 代写论文、期末考砸的学生）",
+    "a student who spends 20 minutes a day learning cooking（每天花 20 分钟学做菜的学生）",
+    "a class whose average score rose after phones were put in a box（把手机收进盒子后平均分提高的班级）"
+   ],
+   "ex": "a student who spends 20 minutes a day learning cooking（每天花 20 分钟学做菜的学生）",
+   "tip": "越具体越可信；别写 many people think...，那不是例子，是观点"
+  },
+  {
+   "no": "⑨",
+   "title": "例子说明的道理",
+   "src": "This example clearly demonstrates that ___.（这个例子清楚地说明了……）",
+   "fn": "把例子抽成一句通则，和⑤呼应。",
+   "opts": [
+    "方向：能力来自练习 / 习惯决定结果 / 用法决定价值",
+    "real ability comes from practice, not from shortcuts（真本事来自练习，不是走捷径）",
+    "small daily habits decide big results（每天的小习惯决定大结果）",
+    "what matters is how we use it（重要的是我们怎么用它）"
+   ],
+   "ex": "small daily habits decide big results（每天的小习惯决定大结果）",
+   "tip": "接在 that 后面必须是完整句；这条要和⑤的意思一致，不能另起炉灶"
+  },
+  {
+   "no": "⑩",
+   "title": "第二个好处",
+   "src": "More importantly, ___.（更重要的是，……）",
+   "fn": "比⑥再高一档，落到「人 / 关系 / 社会」层面。",
+   "opts": [
+    "方向：更独立 / 更自信 / 合作更顺 / 传播更快",
+    "it makes us more independent and confident（让我们更独立、更自信）",
+    "it brings people closer together（让人和人的关系更近）",
+    "it helps us work with others smoothly（让我们和别人配合更顺）"
+   ],
+   "ex": "it makes us more independent and confident（让我们更独立、更自信）",
+   "tip": "别和⑥重复同一维度；⑥讲钱和时间，⑩就别再讲钱和时间"
+  },
+  {
+   "no": "⑪",
+   "title": "长远意义",
+   "src": "Ultimately, ___, shaping not only what we do but also who we become.（最终，……，它塑造的不仅是我们做的事，还有我们成为的人）",
+   "fn": "落到「成为什么样的人」——身份层面，全篇最高点。",
+   "opts": [
+    "方向：会独立思考的人 / 有判断力的人 / 眼里有别人的人",
+    "it decides whether we grow into people who think for themselves（它决定我们能不能长成会独立思考的人）",
+    "it decides what kind of person we become in the eyes of others（它决定我们在别人眼里成为什么样的人）"
+   ],
+   "ex": "it decides whether we grow into people who think for themselves（它决定我们能不能长成会独立思考的人）",
+   "tip": "必须带主语（it decides whether...）；只写 whether 半截，整句就没主语了"
+  },
+  {
+   "no": "⑫",
+   "title": "表面现象",
+   "src": "In essence, what truly matters is not ___,（本质上，真正重要的不是……）",
+   "fn": "先否掉一个「大家都盯着看」的表层指标。",
+   "opts": [
+    "方向：分数 / 速度 / 数量 / 短期便利 / 赢了一场争论",
+    "short-term convenience（短期便利）",
+    "how fast we finish the work（我们多快完成）",
+    "how much we get（我们拿到多少）"
+   ],
+   "ex": "short-term convenience（短期便利）",
+   "tip": "要「可度量、看得见」，才能和⑬形成对照"
+  },
+  {
+   "no": "⑬",
+   "title": "深层本质",
+   "src": "but ___.（而是……）",
+   "fn": "亮出真正该看的东西，和⑫是一对。",
+   "opts": [
+    "方向：判断力 / 独立思考 / 人与人的理解 / 长期成长",
+    "the ability to think and grow on our own（独立思考、自我成长的能力）",
+    "whether we still have our own judgment（我们是否还有自己的判断）",
+    "understanding each other（彼此的理解）"
+   ],
+   "ex": "the ability to think and grow on our own（独立思考、自我成长的能力）",
+   "tip": "⑫⑬必须同一维度对照；一个讲速度一个讲环保，就对不上了"
+  },
+  {
+   "no": "⑭",
+   "title": "具体行动",
+   "src": "Only by ___ can we make meaningful progress.（只有通过……，我们才能取得有意义的进步）",
+   "fn": "给一个能立刻做的动作，落在行为上。",
+   "opts": [
+    "方向：明智使用 / 保住判断 / 一步步做 / 定个时限",
+    "using it wisely while keeping our own judgment（明智地用它，同时保住自己的判断）",
+    "doing it step by step instead of all at once（一步一步做，而不是一口气做完）"
+   ],
+   "ex": "using it wisely while keeping our own judgment（明智地用它，同时保住自己的判断）",
+   "tip": "by 后面必须 -ing；别写 try our best 这种空话，阅卷老师一眼看得出"
+  },
+  {
+   "no": "⑮",
+   "title": "升华行动",
+   "src": "the future belongs to those who are willing to ___.（未来属于那些愿意……的人）",
+   "fn": "最后一句金句，最朴素三个动词，收住全篇。",
+   "opts": [
+    "方向：learn / think / improve / keep learning",
+    "learn, think and improve themselves（学习、思考、提升自己）",
+    "keep learning and keep thinking（持续学习、持续思考）"
+   ],
+   "ex": "learn, think and improve themselves（学习、思考、提升自己）",
+   "tip": "willing to 后面接动词原形；全篇最后一句，别写长、别写生词"
+  }
+ ]
+}

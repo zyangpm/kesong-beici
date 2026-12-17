@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四级背词台 · 静态设计稿 v117-2026.12.11</title>
+<style>
+/* ============ 画布外壳（设计工具感，不属于产品本身） ============ */
+*{box-sizing:border-box}
+html{background:#e7e9ec}
+body{margin:0;background:#e7e9ec;color:#22201d;font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ============ 产品真实令牌（照 005.源码/app.html 的 :root 与内联样式） ============ */
+:root{
+  --paper:#f6f4ef; --ink:#22201d; --sub:#6b655c; --line:#e3ded3;
+  --teal:#1f4e4a; --teal2:#2f6f68; --warm:#b4552f;
+  --ui:#0f6f66; --ui2:#0f6a60; --ink2:#23323a;
+  --ok:#1f8a6f; --okbg:#e9f7f1; --bad:#b23a2b; --badbg:#fdeceb;
+}
+
+/* ============ 封面 ============ */
+.cover{background:#1f4e4a;color:#f6f4ef;padding:84px 48px 60px;position:relative;overflow:hidden}
+.cover::before{content:"abandon";position:absolute;right:26px;bottom:-46px;font-family:"Songti SC","Source Han Serif SC",Georgia,serif;font-size:220px;line-height:1;letter-spacing:-.03em;color:rgba(246,244,239,.055);pointer-events:none}
+.cover::after{content:"";position:absolute;right:-150px;top:-130px;width:560px;height:560px;border:1px solid rgba(246,244,239,.16);border-radius:50%;pointer-events:none}
+.cover-in{max-width:1560px;margin:0 auto;position:relative;z-index:1;display:flex;gap:60px;justify-content:space-between;align-items:flex-end}
+.eyebrow{font-size:11.5px;letter-spacing:.26em;color:#a9c8c1;font-weight:600}
+.cover h1{font-family:"Songti SC","Source Han Serif SC",Georgia,serif;font-size:76px;line-height:1.04;margin:18px 0 0;letter-spacing:-.005em;font-weight:700}
+.cover .tag{margin:22px 0 0;font-size:20px;line-height:1.62;color:#e2ece8;max-width:560px}
+.cover .lead{margin:14px 0 0;font-size:13px;line-height:1.8;color:#a9c8c1;max-width:600px}
+.cover-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.cover-meta .pill{border:1px solid rgba(246,244,239,.34);border-radius:999px;padding:6px 13px;font-size:12px;color:#eaf2ef;letter-spacing:.02em}
+.cover-note{margin-top:22px;font-size:11.5px;line-height:1.7;color:#a9c8c1;max-width:620px}
+.cover-index{flex:0 0 auto;min-width:250px;border-left:1px solid rgba(246,244,239,.2);padding-left:28px;position:relative;z-index:1}
+.cover-index div{display:flex;gap:12px;align-items:baseline;font-size:13px;color:#e2ece8;padding:7px 0;border-bottom:1px solid rgba(246,244,239,.1)}
+.cover-index div:last-child{border-bottom:0}
+.cover-index b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#8fb8b0;font-weight:500}
+.cover-index em{margin-left:auto;font-style:normal;font-size:11px;color:#8fb8b0}
+
+/* ============ 分区与画布轨道 ============ */
+.sec{padding:72px 0 6px}
+.sec-head{max-width:1560px;margin:0 auto 26px;padding:0 48px;display:flex;gap:16px;align-items:flex-start}
+.sec-no{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#6f7b87;border:1px solid #c9cfd6;border-radius:999px;padding:4px 9px;margin-top:5px;background:#f2f4f6}
+.sec-head h2{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.01em;color:#1b252d}
+.sec-head p{margin:7px 0 0;font-size:13px;line-height:1.75;color:#5b6672;max-width:900px}
+.sec-head p code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#dfe3e8;border-radius:4px;padding:1px 5px;color:#3d4954}
+.rail{display:flex;gap:44px;overflow-x:auto;padding:4px 48px 34px;align-items:flex-start;scrollbar-color:#b9c0c8 transparent}
+.rail::-webkit-scrollbar{height:10px}
+.rail::-webkit-scrollbar-thumb{background:#c2c8cf;border-radius:999px}
+.board{margin:0;flex:0 0 auto}
+.cap{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12.5px;color:#3f4a55;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.cap .no{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#7b8794;border:1px solid #c6ccd3;border-radius:4px;padding:1px 5px;font-weight:500;background:#f4f5f7}
+.cap em{margin-left:auto;font-style:normal;font-weight:400;font-size:11px;color:#8b96a1;font-family:ui-monospace,Menlo,Consolas,monospace}
+.frame{background:#fff;border:1px solid #d3d8de;border-radius:6px;box-shadow:0 1px 2px rgba(20,28,36,.05),0 14px 32px rgba(20,28,36,.07);overflow:hidden}
+
+/* ============ 手机画板 ============ */
+.phone{width:375px;height:812px;background:#f6f4ef;border-radius:30px;border:1px solid #cfd4d9;box-shadow:0 2px 4px rgba(18,28,32,.06),0 16px 38px rgba(18,28,32,.14);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.phone.short{height:560px}
+.phone.dimmed{filter:saturate(.9)}
+
+/* ============ 顶栏 ============ */
+.p-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--paper);flex:0 0 auto}
+.p-modes{display:flex;gap:3px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;overflow:hidden;flex:1 1 auto;min-width:0}
+.p-mbtn{border:0;background:transparent;color:var(--sub);border-radius:999px;padding:4px 8px;font-size:12px;white-space:nowrap;font-family:inherit}
+.p-mbtn.on{background:var(--teal);color:#fff}
+.p-tier{font-size:12px;color:#8a8175;letter-spacing:0;font-weight:600;white-space:nowrap}
+.p-idx{font-size:12.5px;color:var(--sub);white-space:nowrap;margin-left:auto}
+.p-idx b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.p-exit{display:inline-block;padding:3px 11px;border:1px solid #a32a1c;border-radius:12px;color:#a32a1c;background:#fff;font-size:13px;font-weight:600;margin-left:8px;white-space:nowrap}
+.p-track{flex:0 0 100%;height:7px;background:#ded6c4;border-radius:4px;overflow:hidden}
+.p-track i{display:block;height:100%;background:var(--teal2)}
+.p-chipwrap{display:flex;gap:8px;flex:1 1 100%}
+.p-chip{flex:1;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:5px 11px;font-size:12px;font-family:inherit;text-align:center}
+.p-chip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-left:2px}
+
+/* ============ 主区 / 单词卡 ============ */
+.p-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;overflow:hidden}
+.p-word{font-family:"Songti SC","Source Han Serif SC",Georgia,serif;font-size:46px;line-height:1.16;letter-spacing:-.02em;color:var(--teal);text-align:center;word-break:break-word;padding:2px 6px 4px}
+.p-word.hot{color:#a32a1c}
+.p-word.once{color:#c07514}
+.p-ph{margin-top:8px;font-family:Georgia,serif;font-size:17px;color:var(--warm);min-height:20px}
+.p-sy{margin-top:8px;display:flex;align-items:baseline;gap:10px;justify-content:center}
+.p-syx{font-family:Georgia,serif;font-size:23px;letter-spacing:.08em;color:var(--teal);opacity:.95}
+.p-syx.hot{color:#a32a1c}
+.p-syc{font-size:12px;color:#9a9184}
+.p-meta{margin-top:9px;font-size:13px;line-height:1.5;color:var(--warm);text-align:center;letter-spacing:.02em}
+.p-tr{margin-top:12px;font-size:16px;line-height:1.6;text-align:center;color:var(--ink);max-width:320px}
+.p-tr .pos{color:var(--warm);margin-right:4px}
+.p-reveal{margin-top:18px;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:7px 15px;font-size:12px;font-family:inherit}
+.p-sent{margin:10px 0 0;width:100%;padding:8px 11px;border-radius:12px;background:rgba(16,86,79,.05);color:#3f4a53;font-size:13px;line-height:1.6;text-align:left}
+.p-sent b{color:var(--teal);font-weight:600}
+.p-sentz{margin-top:5px;width:100%;padding:0 2px;color:#7b8794;font-size:12.5px;line-height:1.55}
+
+/* ============ 底栏 ============ */
+.p-foot{flex:0 0 auto;padding:10px 16px 12px;border-top:1px solid var(--line);background:#fbf9f4}
+.p-actions{display:flex;gap:12px}
+.p-btn{flex:1;border:0;border-radius:14px;padding:17px 0;font-size:18px;font-weight:600;font-family:inherit;letter-spacing:.03em}
+.p-btn.no{background:#f7e5db;color:#b4552f}
+.p-btn.yes{background:#e0ebe7;color:#2f6f68}
+.p-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:9px}
+.p-mini{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:10px;padding:6px 10px;font-size:11.5px;font-family:inherit;white-space:nowrap}
+.p-mini.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.p-mini.big{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700;box-shadow:0 2px 8px rgba(15,111,102,.22)}
+.p-hint{margin-top:7px;font-size:11px;line-height:1.5;color:#a89f90;text-align:center}
+
+/* ============ 答题区（选择题 / 拼写） ============ */
+.p-qhint{margin:10px 0 2px;padding:7px 10px;border-radius:10px;border:1px solid #cfe8e1;background:#eef8f5;color:#0f6f66;font-size:12.5px;line-height:1.5;width:100%}
+.p-qhint b{color:#a32a1c}
+.p-quiz{margin:8px 0 4px;width:100%}
+.p-qolist{display:flex;flex-direction:column;gap:8px}
+.p-qo{display:flex;align-items:flex-start;gap:9px;border:1px solid #dfe5e8;background:#fff;border-radius:11px;padding:11px 13px;color:var(--ink2);font-size:15px;line-height:1.45}
+.p-qo .qk{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#eef2f4;color:#5b6a73;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.p-qo.ok{border-color:#1f8a6f;background:#e9f7f1}
+.p-qo.ok .qk{background:#1f8a6f;color:#fff}
+.p-qo.bad{border-color:#b23a2b;background:#fdeceb}
+.p-qo.bad .qk{background:#b23a2b;color:#fff}
+.p-qo.dim{opacity:.55}
+.p-qfb{margin-top:9px;border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.55}
+.p-qfb.badf{background:#fdeceb;border:1px solid #f0c4bf;color:#8f2c1f}
+.p-qfb.good{background:#e9f7f1;border:1px solid #b8e0d1;color:#156a55}
+.p-qmore{margin-top:9px;font-size:13px;color:#0f6f66;text-decoration:underline}
+.p-spz{width:100%;display:flex;flex-direction:column;align-items:center}
+.p-spz-zh{font-size:19px;line-height:1.6;color:var(--ink2);text-align:center;padding:4px 6px 2px}
+.p-spz-blind{margin:10px 0 2px;font-family:Georgia,serif;font-size:19px;letter-spacing:2px;color:#0f6f66;font-weight:700}
+.p-spz-blind em{font-style:normal;color:#8a969d;font-size:12px;letter-spacing:0;margin-left:10px;font-family:-apple-system,"PingFang SC",sans-serif;font-weight:400}
+.p-input{display:block;width:100%;max-width:320px;margin:14px auto 12px;padding:13px 14px;font-size:19px;border:1.5px solid #cfe0dc;border-radius:12px;text-align:center;letter-spacing:1px;background:#fff;color:#8a969d;font-family:Georgia,serif}
+.p-submit{display:block;width:100%;max-width:320px;margin:0 auto;padding:13px;border:0;border-radius:12px;background:#0f6f66;color:#fff;font-size:17px;font-weight:700;font-family:inherit}
+
+/* ============ 整理页（清单面板） ============ */
+.p-panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper)}
+.p-phead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.p-tabs{display:flex;gap:6px;flex:1}
+.p-tab{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:6px 13px;font-size:12.5px;font-family:inherit}
+.p-tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.p-scope{margin:10px 12px 8px;padding:7px 10px;border-radius:8px;background:#f3efe4;color:#6b6255;font-size:12px;line-height:1.5}
+.p-xp{margin:0 12px 8px;padding:10px 14px;border:1px solid #d8e5e3;border-radius:12px;background:#f2f7f6;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#0f6f66}
+.p-xp b{font-weight:700;white-space:nowrap}
+.p-revbtn{margin:0 12px 10px;padding:11px 14px;background:#0f6a60;color:#fff;border-radius:10px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.p-revbtn b{white-space:nowrap}
+.p-list{flex:1;min-height:0;overflow:hidden;padding:0 12px 16px}
+.p-row{display:flex;align-items:baseline;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.p-row .k{font-size:19px;color:var(--teal);min-width:96px;flex:0 0 auto}
+.p-row .v{flex:1;font-size:12.5px;color:var(--sub);line-height:1.5;min-width:0}
+.p-row .n{font-size:11.5px;color:#b3aa9a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-row .x{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#b4552f;font-size:15px;display:flex;align-items:center;justify-content:center;align-self:center}
+.p-empty{padding:32px 20px;color:var(--sub);font-size:13.5px;line-height:1.9}
+
+/* ============ 整页模块（翻译预测 / 模板 / 段落匹配） ============ */
+.p-pd{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper)}
+.p-pdtop{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.p-pdtabs{display:flex;gap:3px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+.p-pdt{border:0;background:transparent;color:var(--sub);border-radius:999px;padding:5px 10px;font-size:12px;font-family:inherit;white-space:nowrap}
+.p-pdt.on{background:var(--teal);color:#fff}
+.p-pdnav{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub)}
+.p-pdbody{flex:1;min-height:0;overflow:hidden;padding:12px 14px 18px}
+.p-pdcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 18px;box-shadow:0 1px 3px rgba(60,50,35,.05)}
+.p-pdmeta{display:flex;align-items:center;gap:8px;font-size:12px;color:#8a8175;margin-bottom:10px;flex-wrap:wrap}
+.p-tg{background:#eef4f1;color:var(--teal);border-radius:6px;padding:2px 7px;font-size:11.5px}
+.p-tg.src{background:#fdf1e3;color:#b4552f}
+.p-pdh1{font-family:"Songti SC",Georgia,serif;font-size:22px;font-weight:700;color:var(--ink);margin:0 0 12px}
+.p-pdzh{font-size:15.5px;line-height:1.95;color:#2b2a27}
+.p-pdzh p{margin:0 0 10px}
+.p-pdbtn{display:flex;gap:8px;margin-top:14px}
+.p-pdb{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:10px;padding:9px 14px;font-size:13px;font-family:inherit}
+.p-pdb.main{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.p-pdsec{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.p-pdsec h4{margin:0 0 8px;font-size:13px;color:var(--warm);font-weight:600}
+.p-phrow{display:flex;gap:10px;font-size:12.5px;line-height:1.5;background:#faf8f3;border-radius:8px;padding:6px 9px;margin-bottom:5px}
+.p-phrow .cn{flex:0 0 34%;color:#4a463f}
+.p-phrow .en{flex:1;color:var(--teal)}
+
+.p-eswrap{flex:1;min-height:0;overflow:hidden;padding:12px 14px 30px;background:var(--paper)}
+.p-espara{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:14px;box-shadow:0 2px 10px rgba(120,100,70,.06)}
+.p-espara h3{font-size:15px;color:var(--teal);margin:0 0 10px}
+.p-essent{padding:9px 0;border-top:1px dashed #ece5d6}
+.p-essent:first-of-type{border-top:0}
+.p-esen{font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.72;color:#222}
+.p-eszh{font-size:12.5px;line-height:1.7;color:#6b6459;margin-top:3px}
+
+.p-matwrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 0}
+.p-matsel select{width:100%;padding:10px 12px;font-size:13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-family:inherit}
+.p-pmk{font-size:26px;font-weight:800;color:#b26a00;margin:4px 0 2px;letter-spacing:.5px}
+.p-pmtxt{font-size:15px;line-height:1.9;color:#222;margin:8px 0 10px}
+.p-pda{margin-top:10px;font-size:14px;line-height:1.8;color:var(--teal);background:#f2f8f5;border-radius:10px;padding:11px 13px}
+.p-pdprog{height:3px;background:#e8e3d8;border-radius:2px;margin-top:12px;overflow:hidden}
+.p-pdprog i{display:block;height:100%;background:var(--teal2)}
+.p-pdtip{margin-top:9px;font-size:12px;line-height:1.6;color:#8a8175}
+.p-pdact{display:flex;gap:10px;margin-top:14px}
+.p-pdact button{flex:1;border-radius:12px;padding:13px 8px;font-size:14.5px;font-weight:600;font-family:inherit;border:1px solid transparent}
+.p-pdact .no{background:#fbe9e4;color:#b4402a;border-color:#f0d0c7}
+.p-pdact .mid{background:#fdf4e3;color:#a8781f;border-color:#efdfc0}
+.p-pdact .yes{background:#e6f2ed;color:#1f5d51;border-color:#cbe2d8}
+
+/* ============ 浮层：音色 / 快捷键 ============ */
+.p-dim{position:absolute;inset:0;background:rgba(18,28,28,.42);z-index:2}
+.p-vcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:318px;background:#fff;border-radius:16px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.18);z-index:3}
+.p-vcard h3{margin:0 0 4px;font-size:15px;color:var(--teal)}
+.p-vhint{font-size:12px;color:var(--sub);line-height:1.5;margin-bottom:8px}
+.p-vsec{font-size:12px;color:var(--sub);margin:10px 0 4px}
+.p-vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--ink)}
+.p-vrow.on{background:rgba(16,86,79,.1);color:var(--teal);font-weight:600}
+.p-vrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-vrow .lg{color:var(--sub);font-size:11px;font-weight:400}
+.p-nat{font-size:10px;color:#fff;background:#0f6a60;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.p-vnow{margin:10px 4px 2px;padding:8px 10px;background:#f6f3ea;border-radius:9px;color:#4b3a2a;font-size:12px;line-height:1.55}
+.p-vfoot{display:flex;justify-content:flex-end;margin-top:10px}
+.p-kscard{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:318px;background:#fbf9f1;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:14px 16px;z-index:3}
+.p-kshead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px;color:#0f5f55}
+.p-kshead span{font-size:13px;color:#7a7466}
+.p-ksrow{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#fff;border:1px solid #e7e1d3;border-radius:9px;margin-bottom:6px}
+.p-ksn{flex:1;font-size:13px;color:#2f322e}
+.p-ksk{min-width:72px;text-align:center;font-size:12.5px;padding:4px 8px;border-radius:7px;background:#f1f5f3;color:#0f5f55;border:1px solid #d9e4de;font-weight:600}
+.p-ksfoot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.p-kstip{font-size:10.5px;color:#8a8272;line-height:1.4}
+
+/* ============ 画板：设计令牌 ============ */
+.tokens{width:1500px;padding:30px 34px 34px}
+.tok-h{display:flex;align-items:baseline;gap:10px;font-size:14px;font-weight:600;margin:0 0 14px;color:#23323a}
+.tok-h em{font-style:normal;font-size:11.5px;color:#8b96a1;font-weight:400}
+.tok-h::before{content:"";width:3px;height:13px;background:#1f4e4a;border-radius:2px;align-self:center}
+.swgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.sw{border:1px solid #e2e6ea;border-radius:8px;overflow:hidden;background:#fff}
+.sw i{display:block;height:54px;border-bottom:1px solid #eceef1}
+.sw .m{padding:8px 9px 9px}
+.sw code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#23323a;letter-spacing:.02em}
+.sw span{display:block;margin-top:3px;font-size:10.5px;line-height:1.45;color:#7b8794}
+.tok-split{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}
+.typetbl{display:flex;flex-direction:column;border-top:1px solid #eceef1}
+.trow{display:grid;grid-template-columns:104px 1fr 216px;gap:14px;align-items:center;padding:6px 2px;border-bottom:1px solid #eceef1;min-height:44px}
+.tspec{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#5c6773;line-height:1.4}
+.tsample{color:#1f4e4a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.15}
+.tuse{font-size:11px;line-height:1.45;color:#7b8794}
+.rrow{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.rdemo{width:54px;height:30px;border:1.5px solid #1f4e4a;background:#eef8f5;flex:0 0 auto}
+.rval{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#23323a;width:46px;flex:0 0 auto}
+.ruse{font-size:11px;color:#7b8794;line-height:1.4}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.sbar{height:9px;background:#2f6f68;border-radius:2px;flex:0 0 auto}
+.sval{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#23323a;width:46px;flex:0 0 auto}
+.suse{font-size:11px;color:#7b8794;line-height:1.4}
+.shgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shrow{display:flex;align-items:center;gap:12px}
+.shbox{width:66px;height:38px;background:#fff;border-radius:8px;flex:0 0 auto;border:1px solid #eceef1}
+.shuse{font-size:10.5px;line-height:1.45;color:#7b8794}
+.shuse code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#23323a;display:block;margin-bottom:2px}
+.ttl-row{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.ttl-row b{font-size:13px;color:#23323a}
+.ttl-row span{font-size:11px;color:#8b96a1}
+
+/* ============ 画板：组件 ============ */
+.comps{width:1500px;padding:30px 34px 34px}
+.comp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.comp{border:1px solid #e2e6ea;border-radius:10px;background:#fcfcfd;padding:16px;display:flex;flex-direction:column}
+.comp-h{font-size:13px;font-weight:600;color:#23323a;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.comp-h span{font-size:10px;color:#8b96a1;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400;white-space:nowrap}
+.comp-sub{margin-top:4px;font-size:11px;line-height:1.5;color:#7b8794}
+.comp-body{margin-top:13px;border:1px dashed #d9d4c9;border-radius:8px;background:#f6f4ef;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center}
+.snap{width:100%;max-width:343px;background:#f6f4ef;border-radius:10px;border:1px solid #e6e1d6;padding:12px;display:flex;flex-direction:column;align-items:center}
+.comp-note{font-size:10.5px;line-height:1.55;color:#8b96a1;margin-top:10px}
+.kbd{display:inline-block;min-width:20px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;padding:2px 6px;border:1px solid #d9d4c9;border-bottom-width:2px;border-radius:5px;background:#fff;color:#4b5560}
+.selwrap{width:100%;max-width:300px}
+.selpill{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#1f4e4a;background:#fff;border:1px solid #e3ded3;border-radius:999px;padding:6px 11px}
+.selpill i{font-style:normal;color:#8a8175;font-size:10px}
+.selmenu{width:100%;margin-top:8px;background:#fff;border:1px solid #e3ded3;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.10);padding:5px;font-size:12px;color:#3f4a53}
+.selmenu div{padding:6px 8px;border-radius:6px;display:flex;justify-content:space-between;gap:10px}
+.selmenu div.on{background:#eaf1ee;color:#0f6a60;font-weight:600}
+.selmenu em{font-style:normal;color:#a89f90;font-size:10.5px}
+.modesbox{width:100%;max-width:343px}
+.fadebox{position:relative;overflow:hidden}
+.fadebox::after{content:"";position:absolute;right:0;top:0;bottom:0;width:34px;background:linear-gradient(90deg,rgba(246,244,239,0),#f6f4ef)}
+.toolrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:343px}
+.emptybox{width:100%;max-width:343px;background:#fff;border:1px solid #e3ded3;border-radius:12px}
+
+/* ============ 页脚 ============ */
+.foot{max-width:1560px;margin:26px auto 0;padding:26px 48px 60px;border-top:1px solid #d5dae0;color:#5c6773;font-size:12px;line-height:1.75}
+.foot b{color:#3f4a55;font-weight:600}
+
+/* ============ 响应式：窄屏改单列 ============ */
+@media (max-width:1280px){
+  .comp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tokens,.comps{width:1080px}
+  .swgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cover h1{font-size:64px}
+}
+@media (max-width:900px){
+  .cover{padding:56px 20px 44px}
+  .cover-in{flex-direction:column;align-items:flex-start;gap:32px}
+  .cover-index{width:100%;border-left:0;border-top:1px solid rgba(246,244,239,.2);padding-left:0;padding-top:16px}
+  .cover h1{font-size:52px}
+  .cover .tag{font-size:17px}
+  .sec{padding:52px 0 2px}
+  .sec-head{padding:0 20px}
+  .rail{padding:4px 20px 28px;gap:26px;flex-direction:column;overflow:visible;align-items:stretch}
+  .board{align-self:flex-start}
+  .phone{max-width:100%}
+  .tokens,.comps{width:auto}
+  .comp-grid{grid-template-columns:1fr}
+  .swgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tok-split{grid-template-columns:1fr;gap:28px}
+  .trow{grid-template-columns:92px 1fr;grid-auto-rows:auto}
+  .tuse{grid-column:2}
+  .foot{padding:22px 20px 48px}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="cover-in">
+    <div>
+      <div class="eyebrow">静态设计稿 · STATIC DESIGN SPEC</div>
+      <h1>四级背词台</h1>
+      <p class="tag">背四级单词，一屏一个词。<br>两个大按钮，其余都是配角。</p>
+      <p class="lead">给大学生背英语四级单词的单文件网页应用。11 个模块、7 种视图、一套米白纸感视觉；这份画板把它的界面、组件与状态并排铺开，用来看设计是怎么定的。</p>
+      <div class="cover-meta">
+        <span class="pill">v117-2026.12.11</span>
+        <span class="pill">静态设计稿 · 共 17 块画板</span>
+        <span class="pill">375 × 812 手机画板 × 15</span>
+        <span class="pill">色值 / 字号 / 文案取自 app.html</span>
+      </div>
+      <div class="cover-note">对照物：参考项目里的 Figma 设计源文件（.fig）。这里以「自带画板的静态 HTML」交付：不做交互，只求看得清设计决定。</div>
+    </div>
+    <div class="cover-index">
+      <div><b>01</b>设计令牌<em>30 色 / 19 字阶</em></div>
+      <div><b>02</b>组件<em>12 个</em></div>
+      <div><b>03</b>界面画板<em>11 屏</em></div>
+      <div><b>04</b>状态画板<em>4 屏</em></div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="tokens">
+  <div class="sec-head">
+    <div class="sec-no">01</div>
+    <div>
+      <h2>设计令牌</h2>
+      <p>全部取自源码 <code>app.html</code>：<code>:root</code> 里的 7 个变量，加上正文中实际使用的十六进制值；字号与圆角按源码出现频次列出，没有估算值。</p>
+    </div>
+  </div>
+  <div class="rail">
+    <figure class="board">
+      <figcaption class="cap"><span class="no">F01</span>设计令牌<em>1500 · 高度自适应</em></figcaption>
+      <div class="frame tokens">
+
+        <div class="tok-h">颜色<em>色块标 hex 与用途；同名变量为源码 :root 原值</em></div>
+        <div class="swgrid">
+          <div class="sw"><i style="background:#f6f4ef"></i><div class="m"><code>#F6F4EF</code><span>页面底色 · --paper 米白纸感</span></div></div>
+          <div class="sw"><i style="background:#fbf9f4"></i><div class="m"><code>#FBF9F4</code><span>底栏 / 输入框底</span></div></div>
+          <div class="sw"><i style="background:#faf7f0"></i><div class="m"><code>#FAF7F0</code><span>启动遮罩底</span></div></div>
+          <div class="sw"><i style="background:#22201d"></i><div class="m"><code>#22201D</code><span>主文字 · --ink</span></div></div>
+          <div class="sw"><i style="background:#6b655c"></i><div class="m"><code>#6B655C</code><span>次要文字 · --sub</span></div></div>
+          <div class="sw"><i style="background:#e3ded3"></i><div class="m"><code>#E3DED3</code><span>分隔线 · --line</span></div></div>
+          <div class="sw"><i style="background:#1f4e4a"></i><div class="m"><code>#1F4E4A</code><span>深青主色 · --teal 单词 / 选中</span></div></div>
+          <div class="sw"><i style="background:#2f6f68"></i><div class="m"><code>#2F6F68</code><span>中青 · --teal2 进度条 / 「会」</span></div></div>
+          <div class="sw"><i style="background:#b4552f"></i><div class="m"><code>#B4552F</code><span>暖橙红 · --warm 「不会」/ 音标</span></div></div>
+          <div class="sw"><i style="background:#a32a1c"></i><div class="m"><code>#A32A1C</code><span>高频词色 · 真题 ≥5 次 / 退出回炉</span></div></div>
+          <div class="sw"><i style="background:#c07514"></i><div class="m"><code>#C07514</code><span>低频词色 · 真题只出现 1 次</span></div></div>
+          <div class="sw"><i style="background:#7b8794"></i><div class="m"><code>#7B8794</code><span>译文色 · 比原文弱一档</span></div></div>
+          <div class="sw"><i style="background:#0f6f66"></i><div class="m"><code>#0F6F66</code><span>强调青 · 拼写提交 / 提示条字</span></div></div>
+          <div class="sw"><i style="background:#0f6a60"></i><div class="m"><code>#0F6A60</code><span>深青 · 回炉条 / 「自然」标记</span></div></div>
+          <div class="sw"><i style="background:#23323a"></i><div class="m"><code>#23323A</code><span>选项文字 / 拼写题面</span></div></div>
+          <div class="sw"><i style="background:#dfe5e8"></i><div class="m"><code>#DFE5E8</code><span>选项边框</span></div></div>
+          <div class="sw"><i style="background:#eef2f4"></i><div class="m"><code>#EEF2F4</code><span>选项序号底</span></div></div>
+          <div class="sw"><i style="background:#eef8f5"></i><div class="m"><code>#EEF8F5</code><span>提示条底 / 选中底</span></div></div>
+          <div class="sw"><i style="background:#cfe8e1"></i><div class="m"><code>#CFE8E1</code><span>提示条边框 / 输入框边框</span></div></div>
+          <div class="sw"><i style="background:#f7e5db"></i><div class="m"><code>#F7E5DB</code><span>「不会」按钮底</span></div></div>
+          <div class="sw"><i style="background:#e0ebe7"></i><div class="m"><code>#E0EBE7</code><span>「会」按钮底</span></div></div>
+          <div class="sw"><i style="background:#e9f7f1"></i><div class="m"><code>#E9F7F1</code><span>正确 / 成功底（选项 ok、反馈条）</span></div></div>
+          <div class="sw"><i style="background:#1f8a6f"></i><div class="m"><code>#1F8A6F</code><span>正确绿（选项边框、序号）</span></div></div>
+          <div class="sw"><i style="background:#fdeceb"></i><div class="m"><code>#FDECEB</code><span>错误 / 失败底（选项 bad）</span></div></div>
+          <div class="sw"><i style="background:#b23a2b"></i><div class="m"><code>#B23A2B</code><span>错误红（选项边框、序号）</span></div></div>
+          <div class="sw"><i style="background:#2b2a27"></i><div class="m"><code>#2B2A27</code><span>toast 提示条底</span></div></div>
+          <div class="sw"><i style="background:#ded6c4"></i><div class="m"><code>#DED6C4</code><span>手机端进度条槽</span></div></div>
+          <div class="sw"><i style="background:#f3efe4"></i><div class="m"><code>#F3EFE4</code><span>清单口径条 / 「还有 N 个」</span></div></div>
+          <div class="sw"><i style="background:#f2f7f6"></i><div class="m"><code>#F2F7F6</code><span>导出条底 / 提示块</span></div></div>
+          <div class="sw"><i style="background:#fbf9f1"></i><div class="m"><code>#FBF9F1</code><span>快捷键面板底</span></div></div>
+        </div>
+
+        <div class="tok-split">
+          <div>
+            <div class="ttl-row"><b>字阶</b><span>源码实际 font-size 值，标注真实用途</span></div>
+            <div class="typetbl">
+              <div class="trow"><div class="tspec">clamp(32–88)</div><div class="tsample" style="font-family:'Songti SC',Georgia,serif;font-size:46px">abandon</div><div class="tuse">单词（桌面 8.6vw 自适应）</div></div>
+              <div class="trow"><div class="tspec">clamp(34–64)</div><div class="tsample" style="font-family:'Songti SC',Georgia,serif;font-size:40px">ability</div><div class="tuse">单词（手机 11vw 自适应）</div></div>
+              <div class="trow"><div class="tspec">30px</div><div class="tsample" style="font-size:30px;font-weight:700">abandon</div><div class="tuse">拼写「看着打」的题面</div></div>
+              <div class="trow"><div class="tspec">26px</div><div class="tsample" style="font-size:26px;font-weight:700">abandon</div><div class="tuse">拼写判定后的答案字</div></div>
+              <div class="trow"><div class="tspec">22px</div><div class="tsample" style="font-family:'Songti SC',Georgia,serif;font-size:22px">中国的家宴</div><div class="tuse">整页模块标题 .pdh1</div></div>
+              <div class="trow"><div class="tspec">19px</div><div class="tsample" style="font-family:Georgia,serif;font-size:19px">a'ban'don</div><div class="tuse">音节 / 拼写输入框 / 生词本条目</div></div>
+              <div class="trow"><div class="tspec">18px</div><div class="tsample" style="font-size:18px;font-weight:600">不会　8</div><div class="tuse">主判定按钮（桌面）</div></div>
+              <div class="trow"><div class="tspec">17px</div><div class="tsample" style="font-size:17px;font-weight:600">会　21</div><div class="tuse">主判定按钮（手机）/ 拼写提交</div></div>
+              <div class="trow"><div class="tspec">16px</div><div class="tsample" style="font-size:16px">vt. 丢弃；放弃，抛弃</div><div class="tuse">选项 / 整页中文正文</div></div>
+              <div class="trow"><div class="tspec">15px</div><div class="tsample" style="font-size:15px">朗读音色</div><div class="tuse">选择题选项 / 音色卡标题 / 段匹配原文</div></div>
+              <div class="trow"><div class="tspec">14.5px</div><div class="tsample" style="font-family:Georgia,serif;font-size:14.5px">first, we should…</div><div class="tuse">议论文范文英文</div></div>
+              <div class="trow"><div class="tspec">14px</div><div class="tsample" style="font-size:14px">上一词 / 再看 60 个</div><div class="tuse">键位行 / 反馈条 / 追加按钮</div></div>
+              <div class="trow"><div class="tspec">13.5px</div><div class="tsample" style="font-size:13.5px">本篇还没有标记「不会」的词</div><div class="tuse">例句块 / 导出条 / 空状态</div></div>
+              <div class="trow"><div class="tspec">13px</div><div class="tsample" style="font-size:13px">回炉 3 / 26　✕ 退出回炉</div><div class="tuse">回炉条 / 元信息 / 清单行释义</div></div>
+              <div class="trow"><div class="tspec">12.5px</div><div class="tsample" style="font-size:12.5px">全部 4404 词　高频 ≥10次</div><div class="tuse">工具栏按钮 / 页签 / 译文 / 序号</div></div>
+              <div class="trow"><div class="tspec">12px</div><div class="tsample" style="font-size:12px">不会 8　会 21</div><div class="tuse">胶囊按钮 / 模块按钮 / 展开条</div></div>
+              <div class="trow"><div class="tspec">11.5px</div><div class="tsample" style="font-size:11.5px">1 不会 / 2 会 · 进度自动保存</div><div class="tuse">提示行 / 手机端小按钮 / 语言标签</div></div>
+              <div class="trow"><div class="tspec">11px</div><div class="tsample" style="font-size:11px">online　自然</div><div class="tuse">音色行语言码 / 元标记</div></div>
+              <div class="trow"><div class="tspec">10px</div><div class="tsample" style="font-size:10px">自然　题干</div><div class="tuse">「自然」标记 / 「题干」徽标</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="ttl-row"><b>圆角</b><span>源码 border-radius 实际档位</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:4px"></span><span class="rval">4px</span><span class="ruse">进度条 / 单词点击热区</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:6px"></span><span class="rval">6px</span><span class="ruse">词块 / 标签 / 口径徽标</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:8px"></span><span class="rval">8px</span><span class="ruse">清单口径条 / 菜单项</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:9px"></span><span class="rval">9px</span><span class="ruse">键位块 / 音色当前在用 / 追加条</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:10px"></span><span class="rval">10px</span><span class="ruse">工具栏按钮 / 回炉条 / 输入卡按钮</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:11px"></span><span class="rval">11px</span><span class="ruse">选择题选项 / 模块选择器</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:12px"></span><span class="rval">12px</span><span class="ruse">例句块 / 退出胶囊 / 拼写输入框</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:14px"></span><span class="rval">14px</span><span class="ruse">主判定按钮 / 音色卡 / 范文卡片</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:16px"></span><span class="rval">16px</span><span class="ruse">清单卡 / 整页卡片 / 弹窗</span></div>
+            <div class="rrow"><span class="rdemo" style="border-radius:999px;height:24px"></span><span class="rval">999px</span><span class="ruse">计数胶囊 / 页签 / 显示释义按钮</span></div>
+
+            <div class="ttl-row" style="margin-top:22px"><b>间距</b><span>padding / gap / 尺寸实值</span></div>
+            <div class="srow"><span class="sval">2px</span><span class="sbar" style="width:2px"></span><span class="suse">单词与音标之间留白</span></div>
+            <div class="srow"><span class="sval">4px</span><span class="sbar" style="width:4px"></span><span class="suse">进度条高度（桌面）</span></div>
+            <div class="srow"><span class="sval">7px</span><span class="sbar" style="width:7px"></span><span class="suse">进度条高度（手机）</span></div>
+            <div class="srow"><span class="sval">8px</span><span class="sbar" style="width:8px"></span><span class="suse">顶栏 / 按钮组 gap</span></div>
+            <div class="srow"><span class="sval">10px</span><span class="sbar" style="width:10px"></span><span class="suse">底栏内边距 / 音色行内边距</span></div>
+            <div class="srow"><span class="sval">12px</span><span class="sbar" style="width:12px"></span><span class="suse">两个大按钮 gap / 主按钮内边距</span></div>
+            <div class="srow"><span class="sval">16px</span><span class="sbar" style="width:16px"></span><span class="suse">主区内边距 / 清单卡内边距</span></div>
+            <div class="srow"><span class="sval">17px</span><span class="sbar" style="width:17px"></span><span class="suse">主按钮上下内边距（桌面）</span></div>
+            <div class="srow"><span class="sval">18px</span><span class="sbar" style="width:18px"></span><span class="suse">音色卡左右内边距</span></div>
+            <div class="srow"><span class="sval">20px</span><span class="sbar" style="width:20px"></span><span class="suse">空状态内边距 / 选项序号直径</span></div>
+            <div class="srow"><span class="sval">30px</span><span class="sbar" style="width:30px"></span><span class="suse">手机画板圆角（外壳，非产品）</span></div>
+
+            <div class="ttl-row" style="margin-top:22px"><b>阴影</b><span>源码 box-shadow 原值，全部保留</span></div>
+            <div class="shgrid">
+              <div class="shrow"><span class="shbox" style="box-shadow:0 12px 34px rgba(15,40,38,.16)"></span><span class="shuse"><code>0 12px 34px</code>句中词小卡</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 18px 50px rgba(0,0,0,.18)"></span><span class="shuse"><code>0 18px 50px</code>音色卡 / 输入弹窗</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 10px 28px rgba(0,0,0,.16)"></span><span class="shuse"><code>0 10px 28px</code>加词菜单</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 18px 40px rgba(0,0,0,.25)"></span><span class="shuse"><code>0 18px 40px</code>快捷键面板</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 -8px 30px rgba(0,0,0,.18)"></span><span class="shuse"><code>0 -8px 30px</code>底部选题源面板</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 2px 8px rgba(15,111,102,.22)"></span><span class="shuse"><code>0 2px 8px</code>选择题 / 拼写入口按钮</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 2px 10px rgba(120,100,70,.06)"></span><span class="shuse"><code>0 2px 10px</code>范文卡片</span></div>
+              <div class="shrow"><span class="shbox" style="box-shadow:0 1px 3px rgba(60,50,35,.05)"></span><span class="shuse"><code>0 1px 3px</code>整页白色卡片</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </figure>
+  </div>
+</section>
+<section class="sec" id="components">
+  <div class="sec-head">
+    <div class="sec-no">02</div>
+    <div>
+      <h2>组件</h2>
+      <p>12 个可复用件，尺寸与状态标在标题右侧。圆角、底色、字号全部按源码还原；文案用界面原文，示例词用 4500 词表里真实存在的词。</p>
+    </div>
+  </div>
+  <div class="rail">
+    <figure class="board">
+      <figcaption class="cap"><span class="no">F02</span>组件<em>1500 · 高度自适应</em></figcaption>
+      <div class="frame comps">
+        <div class="comp-grid">
+
+          <div class="comp">
+            <div class="comp-h">单词卡片（大）<span>343 × 300</span></div>
+            <div class="comp-sub">正面：词 / 音标 / 音节 / 元信息 / 显示释义 / 真题例句。单词按真题频次变色：≥5 次 #A32A1C。</div>
+            <div class="comp-body">
+              <div class="snap">
+                <div class="p-word hot" style="font-size:40px">abandon</div>
+                <div class="p-ph">/ə'bænd(ə)n/</div>
+                <div class="p-sy"><span class="p-syx hot">a'ban'don</span><span class="p-syc">3 音节</span></div>
+                <div class="p-meta">真题原句 · 2024.06 第1套 P1 · 真题累计出现 11 次</div>
+                <div class="p-reveal" style="margin-top:12px">显示释义（空格）</div>
+                <div class="p-sent" style="margin-top:10px">We need to understand that when we desperately want someone to approve of us, it's being driven by that little kid part of us that is still terrified of <b>abandonment</b>.</div>
+                <div class="p-sentz">译：我们需要明白：当我们极度渴望某人认可我们时，驱使我们的是内心里那个仍极度恐惧被抛弃的小孩。</div>
+              </div>
+            </div>
+            <div class="comp-note">状态：正面（释义隐藏）/ 翻面（释义常驻、按钮消失）；高频词、低频词、未出现词三种字色。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">判定按钮组<span>343 × 52</span></div>
+            <div class="comp-sub">底栏等分两个大按钮，单手拇指够得着。左「不会」用暖橙，右「会」用中青。</div>
+            <div class="comp-body">
+              <div class="p-actions" style="width:100%;max-width:343px">
+                <div class="p-btn no">不会　8</div>
+                <div class="p-btn yes">会　21</div>
+              </div>
+              <div class="p-actions" style="width:100%;max-width:343px">
+                <div class="p-btn no" style="filter:brightness(.96)">还不会</div>
+                <div class="p-btn yes" style="filter:brightness(.96)">会了 · 移出</div>
+              </div>
+            </div>
+            <div class="comp-note">尺寸 343×60（桌面 18px / 内边距 17px；手机 17px / 内边距 12px）。状态：默认 / 按下（scale .985）/ 回炉态文案。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">进度条<span>343 × 7</span></div>
+            <div class="comp-sub">细条，只做进度参考，不做奖励机制。4500 按「已判定的不同拼写数 / 本档总数」。</div>
+            <div class="comp-body">
+              <div style="width:100%;max-width:343px">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:#6b655c;margin-bottom:8px"><span>12 / 4404</span><span style="font-size:12px;color:#8a8175">全部词</span></div>
+                <div class="p-track" style="height:7px"><i style="width:27%"></i></div>
+                <div class="p-track" style="height:4px;margin-top:12px"><i style="width:66%"></i></div>
+                <div style="display:flex;gap:8px;margin-top:14px"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+              </div>
+            </div>
+            <div class="comp-note">桌面 4px / 手机 7px，槽 #DED6C4（手机）、#E8E3D8（桌面），填充 #2F6F68，过渡 .25s。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">档位下拉<span>300 × 34</span></div>
+            <div class="comp-sub">4500 的 7 个档位，选项后面带这一档的词数。原生 select，胶囊描边。</div>
+            <div class="comp-body" style="justify-content:flex-start">
+              <div class="selwrap">
+                <div class="selpill"><span>全部 4404 词</span><i>▾</i></div>
+                <div class="selmenu">
+                  <div class="on">全部 4404 词 <em>默认</em></div>
+                  <div>高频 ≥10次 1437 词</div>
+                  <div>高频 5-9次 626 词</div>
+                  <div>有原文例句 3245 词</div>
+                  <div>真题没出现过</div>
+                  <div>汇总不会 8 词</div>
+                </div>
+              </div>
+            </div>
+            <div class="comp-note">闭合态 13px / padding 5×10 / 圆角 999 · 描边 #E3DED3。展开态为示意，原生下拉由系统绘制。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">模块横滑条<span>343 × 34</span></div>
+            <div class="comp-sub">11 个模块横排，一排放不下就内部横滑，不换行；当前模块实心深青。</div>
+            <div class="comp-body">
+              <div class="modesbox fadebox">
+                <div class="p-modes" style="flex-wrap:nowrap">
+                  <span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span><span class="p-mbtn">刘晓燕·热词</span><span class="p-mbtn">刘晓燕·核心词</span><span class="p-mbtn">刘晓燕·听力</span><span class="p-mbtn">刘晓燕·1260词</span><span class="p-mbtn">翻译预测</span><span class="p-mbtn">段落匹配</span><span class="p-mbtn">议论文</span><span class="p-mbtn">应用文</span>
+                </div>
+              </div>
+              <div class="p-hint" style="margin-top:0">← 手指横滑看全部 11 个模块 · 按钮组与模块下拉双向同步</div>
+            </div>
+            <div class="comp-note">容器 padding 3 / gap 3 / 圆角 999；按钮 12px / padding 4×8。选中 #1F4E4A，未选 #6B655C。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">toast 提示条<span>自适应 × 34</span></div>
+            <div class="comp-sub">一次性结果与边界提示都走这一条：深灰底、白字、胶囊，2 秒后自己消失。</div>
+            <div class="comp-body" style="gap:12px">
+              <div style="background:#2b2a27;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px">已退出回炉，回到原来的进度</div>
+              <div style="background:#2b2a27;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px">已经是最后一个词了，去清单看看或点重置</div>
+              <div style="background:#2b2a27;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px">云端连不上，本地照常使用</div>
+            </div>
+            <div class="comp-note">定位距底 96px、居中；13px / padding 9×16 / 圆角 999。不弹窗、不打断背词。</div>
+          </div>
+          <div class="comp">
+            <div class="comp-h">音色面板<span>318 × 396</span></div>
+            <div class="comp-sub">英文区 + 中文区，点一行立刻换用并试读。英文第一项固定「在线美音（有道发音）」。</div>
+            <div class="comp-body" style="padding:14px">
+              <div style="width:100%;max-width:300px;background:#fff;border-radius:16px;padding:14px 14px 10px;box-shadow:0 10px 26px rgba(0,0,0,.10)">
+                <h3 style="margin:0 0 4px;font-size:15px;color:#1f4e4a">朗读音色</h3>
+                <div class="p-vhint">点一行立刻换用并试读一句。带「自然」标记的是在线神经语音，最像真人。</div>
+                <div class="p-vsec">英文（读句子和单词）</div>
+                <div class="p-vrow on"><span class="nm">在线美音（有道发音）</span><span class="lg">online</span></div>
+                <div class="p-vrow"><span class="nm">Microsoft Aria Online<span class="p-nat">自然</span></span><span class="lg">en-US</span></div>
+                <div class="p-vsec">中文（读译文）</div>
+                <div class="p-vrow on"><span class="nm">Microsoft Xiaoxiao Online<span class="p-nat">自然</span></span><span class="lg">zh-CN</span></div>
+                <div class="p-vnow">当前实际在用：英文 → 在线美音（有道）<br>中文 → Microsoft Xiaoxiao Online</div>
+                <div class="p-vfoot"><span class="p-mini">关闭</span></div>
+              </div>
+            </div>
+            <div class="comp-note">浮层居中卡片：max 92vw / 470、圆角 16、阴影 0 18px 50px。状态：选中行浅青底 + 深青字 + 600。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">快捷键面板<span>318 × 374</span></div>
+            <div class="comp-sub">10 行「动作 + 当前键位」，点某行进入改键中，按下一个键即完成；可恢复默认。</div>
+            <div class="comp-body" style="padding:14px">
+              <div style="width:100%;max-width:300px;background:#fbf9f1;border-radius:14px;padding:13px 14px 11px;box-shadow:0 12px 30px rgba(0,0,0,.14)">
+                <div class="p-kshead"><b>快捷键设置</b><span>关闭</span></div>
+                <div class="p-ksrow"><span class="p-ksn">上一个词</span><span class="p-ksk">←</span></div>
+                <div class="p-ksrow"><span class="p-ksn">下一个词</span><span class="p-ksk">→</span></div>
+                <div class="p-ksrow"><span class="p-ksn">看释义</span><span class="p-ksk">空格</span></div>
+                <div class="p-ksrow"><span class="p-ksn">不会</span><span class="p-ksk">1</span></div>
+                <div class="p-ksrow"><span class="p-ksn">会</span><span class="p-ksk">2</span></div>
+                <div class="p-ksrow"><span class="p-ksn">整句译文</span><span class="p-ksk">z</span></div>
+                <div class="p-ksrow"><span class="p-ksn">朗读整句</span><span class="p-ksk">s</span></div>
+                <div class="p-ksfoot"><span class="p-mini">恢复默认</span><span class="p-kstip">点「改」后按一下你要的键 · Esc 取消</span></div>
+              </div>
+            </div>
+            <div class="comp-note">面板底 #FBF9F1、圆角 14；键位块 13px / #F1F5F3 / 描边 #D9E4DE。开着时其它快捷键全部失效。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">选择题四选项<span>343 × 280</span></div>
+            <div class="comp-sub">A–D 四个释义选项。选中即判定：正确绿底、选错红底、其余变暗；释义只放在反馈条里。</div>
+            <div class="comp-body" style="justify-content:flex-start">
+              <div style="width:100%;max-width:343px">
+                <div class="p-qfb badf">✗ 你选了 B，正确是 A：vt. 丢弃；放弃，抛弃</div>
+                <div class="p-qolist" style="margin-top:9px">
+                  <div class="p-qo ok"><span class="qk">A</span><span>vt. 丢弃；放弃，抛弃</span></div>
+                  <div class="p-qo bad"><span class="qk">B</span><span>n. 能力；能耐，本领</span></div>
+                  <div class="p-qo dim"><span class="qk">C</span><span>a. 有能力的；出色的</span></div>
+                  <div class="p-qo dim"><span class="qk">D</span><span>a. 不正常的；变态的</span></div>
+                </div>
+                <div class="p-qmore">▾ 看这个词在真题里的原句和译文</div>
+              </div>
+            </div>
+            <div class="comp-note">选项 15px / padding 11×13 / 圆角 11。状态：默认 / ok #1F8A6F / bad #B23A2B / dim .55 / lock 不可点。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">拼写输入框<span>320 × 98</span></div>
+            <div class="comp-sub">盲打只给首字母 + 字母数，输入框居中大字；下面是全宽提交按钮。</div>
+            <div class="comp-body">
+              <div style="width:100%;max-width:343px;display:flex;flex-direction:column;align-items:center">
+                <div class="p-spz-zh">vt. 丢弃；放弃，抛弃</div>
+                <div class="p-spz-blind">a ＿ ＿ ＿ ＿ ＿ ＿ <em>共 7 个字母</em></div>
+                <div class="p-input" style="margin-bottom:10px;color:#8a969d">在这里拼英文</div>
+                <div class="p-submit">提交</div>
+              </div>
+            </div>
+            <div class="comp-note">输入框 19px / padding 13×14 / 圆角 12 / 描边 1.5px #CFE0DC；提交 17px / 700 / 底 #0F6F66。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">生词本条目<span>343 × 54</span></div>
+            <div class="comp-sub">一行一个拼写：左词、中释义、右序号，行尾圆形 ✕ 在两个清单间互移。</div>
+            <div class="comp-body" style="padding:12px">
+              <div style="width:100%;background:#fff;border:1px solid #e3ded3;border-radius:12px;padding:0 8px">
+                <div class="p-row"><span class="k">abandon</span><span class="v">vt. 丢弃；放弃，抛弃</span><span class="n">#1</span><span class="x">✕</span></div>
+                <div class="p-row"><span class="k">ability</span><span class="v">n. 能力；能耐，本领</span><span class="n">#2</span><span class="x">✕</span></div>
+                <div class="p-row" style="border-bottom:0"><span class="k">academic</span><span class="v">a. 学院的；学术的</span><span class="n">#3</span><span class="x">✕</span></div>
+              </div>
+            </div>
+            <div class="comp-note">行 padding 11×6 / 分隔线 #E3DED3；词 19px 深青、释义 12.5px、序号 11.5px；✕ 34×34 圆。</div>
+          </div>
+
+          <div class="comp">
+            <div class="comp-h">空状态<span>343 × 260</span></div>
+            <div class="comp-sub">任何列表为空都要有一句人话，不许空白页、不许出现 undefined。</div>
+            <div class="comp-body" style="padding:14px">
+              <div class="emptybox">
+                <div class="p-empty">本篇还没有标记「不会」的词。<br>背的时候点左边那个红色按钮，它就会进这里。</div>
+              </div>
+              <div class="emptybox">
+                <div class="p-empty" style="padding:20px">本篇还没有背过词。<br>按顺序往下背，凡是没点「不会」的都会自动进这个清单。</div>
+              </div>
+            </div>
+            <div class="comp-note">padding 36×20 / 13.5px / 行高 1.9 / 次要文字 #6B655C；第二行永远是「下一步怎么做」。</div>
+          </div>
+
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+<section class="sec" id="screens">
+  <div class="sec-head">
+    <div class="sec-no">03</div>
+    <div>
+      <h2>界面画板</h2>
+      <p>11 屏按真实使用顺序铺开：单词卡正面 / 翻面、错词回炉、会的清单复查、选择题、盲打拼写、整理页、翻译预测、议论文模板、段落匹配、音色浮层。每屏 375×812，内部尺寸按手机端媒体查询取值。</p>
+    </div>
+  </div>
+  <div class="rail">
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S01</span>4500 正序 · 单词卡（正面）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span><span class="p-mbtn">刘晓燕·热词</span></div>
+          <span class="p-tier">全部词</span>
+          <span class="p-idx"><b>12</b> / 4404</span>
+          <div class="p-track"><i style="width:.3%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main">
+          <div class="p-word hot">abandon</div>
+          <div class="p-ph">/ə'bænd(ə)n/</div>
+          <div class="p-sy"><span class="p-syx hot">a'ban'don</span><span class="p-syc">3 音节</span></div>
+          <div class="p-meta">真题原句 · 2024.06 第1套 P1 · 真题累计出现 11 次</div>
+          <div class="p-reveal">显示释义（空格）</div>
+          <div class="p-sent">We need to understand that when we desperately want someone to approve of us, it's being driven by that little kid part of us that is still terrified of <b>abandonment</b>.</div>
+          <div class="p-sentz">译：我们需要明白：当我们极度渴望某人认可我们时，驱使我们的是内心里那个仍极度恐惧被抛弃的小孩。</div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">不会　8</span><span class="p-btn yes">会　21</span></div>
+          <div class="p-tools">
+            <span class="p-mini">← 上一词</span><span class="p-mini big">选择题</span><span class="p-mini big">拼写</span><span class="p-mini">词</span><span class="p-mini">自动读</span><span class="p-mini">音色</span><span class="p-mini">跳转</span><span class="p-mini">⌨ 键</span><span class="p-mini">重置</span>
+          </div>
+          <div class="p-hint">1 不会 / 2 会 · 进度自动保存、自动同步 · 换设备打开自动更新</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S02</span>4500 正序 · 单词卡（翻面看释义）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span><span class="p-mbtn">刘晓燕·热词</span></div>
+          <span class="p-tier">全部词</span>
+          <span class="p-idx"><b>12</b> / 4404</span>
+          <div class="p-track"><i style="width:.3%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main">
+          <div class="p-word hot">abandon</div>
+          <div class="p-ph">/ə'bænd(ə)n/</div>
+          <div class="p-sy"><span class="p-syx hot">a'ban'don</span><span class="p-syc">3 音节</span></div>
+          <div class="p-meta">真题原句 · 2024.06 第1套 P1 · 真题累计出现 11 次</div>
+          <div class="p-tr"><span class="pos">vt.</span>丢弃；放弃，抛弃</div>
+          <div class="p-sent">We need to understand that when we desperately want someone to approve of us, it's being driven by that little kid part of us that is still terrified of <b>abandonment</b>.</div>
+          <div class="p-sentz">译：我们需要明白：当我们极度渴望某人认可我们时，驱使我们的是内心里那个仍极度恐惧被抛弃的小孩。</div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">不会　8</span><span class="p-btn yes">会　21</span></div>
+          <div class="p-tools">
+            <span class="p-mini">← 上一词</span><span class="p-mini big">选择题</span><span class="p-mini big">拼写</span><span class="p-mini">词</span><span class="p-mini">自动读</span><span class="p-mini">音色</span><span class="p-mini">跳转</span><span class="p-mini">⌨ 键</span><span class="p-mini">重置</span>
+          </div>
+          <div class="p-hint">翻面后「显示释义」按钮消失 · 空格键同样翻面 · 再看一次点线段</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S03</span>错词回炉中<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span></div>
+          <span class="p-tier">不会清单</span>
+          <span class="p-idx" style="flex:1 1 100%;text-align:right">回炉 <b>3</b> / 26 <span class="p-exit">✕ 退出回炉</span></span>
+          <div class="p-track"><i style="width:11.5%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>26</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main">
+          <div class="p-word hot">absorb</div>
+          <div class="p-ph">/əb'sɔ:b/</div>
+          <div class="p-sy"><span class="p-syx hot">ab'sorb</span><span class="p-syc">2 音节</span></div>
+          <div class="p-meta">真题原句 · 2025.06 第2套 长篇 · 真题累计出现 8 次</div>
+          <div class="p-reveal">显示释义（空格）</div>
+          <div class="p-sent">The problem is that, with the fibre removed, fruit juice's fructose is <b>absorbed</b> more quickly.</div>
+          <div class="p-sentz">译：问题在于，纤维被去除后，果汁中的果糖吸收得更快。</div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">还不会</span><span class="p-btn yes">会了 · 移出</span></div>
+          <div class="p-tools">
+            <span class="p-mini">← 上一词</span><span class="p-mini on">退出回炉</span><span class="p-mini">词</span><span class="p-mini">自动读</span><span class="p-mini">音色</span><span class="p-mini">跳转</span><span class="p-mini">⌨ 键</span>
+          </div>
+          <div class="p-hint">回炉里用「会了」/「还不会」往前走（键盘按 1 / 2）</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S04</span>会的清单复查<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span></div>
+          <span class="p-tier">会的清单</span>
+          <span class="p-idx" style="flex:1 1 100%;text-align:right">复查 <b>2</b> / 30 <span class="p-exit">✕ 退出复查</span></span>
+          <div class="p-track"><i style="width:6.6%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>30</b></span></div>
+        </div>
+        <div class="p-main">
+          <div class="p-word hot">ability</div>
+          <div class="p-ph">/ə'bɪlɪtɪ/</div>
+          <div class="p-sy"><span class="p-syx hot">a'bi'li'ty</span><span class="p-syc">4 音节</span></div>
+          <div class="p-meta">真题原句 · 2026.06 第2套 长篇 · 真题累计出现 89 次</div>
+          <div class="p-reveal">显示释义（空格）</div>
+          <div class="p-sent">Dementia refers to a loss of multiple mental <b>abilities</b> such as memory and logical reasoning.</div>
+          <div class="p-sentz">译：失智症指记忆和逻辑推理等多种心智能力的丧失。</div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">还不会 · 退回错词</span><span class="p-btn yes">会 · 下一个</span></div>
+          <div class="p-tools">
+            <span class="p-mini">← 上一词</span><span class="p-mini on">退出复查</span><span class="p-mini">词</span><span class="p-mini">自动读</span><span class="p-mini">音色</span><span class="p-mini">跳转</span><span class="p-mini">⌨ 键</span>
+          </div>
+          <div class="p-hint">复查里点「会」不动记录，点「还不会」把它退回错词</div>
+        </div>
+      </div>
+    </figure>
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S05</span>选择题<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span></div>
+          <span class="p-tier">全部词</span>
+          <span class="p-idx">选择题 <b>1</b> / 本轮 20</span>
+          <div class="p-track"><i style="width:5%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>7</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main" style="justify-content:flex-start;padding-top:8px">
+          <div class="p-qhint">🎯 选择题 · 英→中　提示：首字母 <b>A</b> · 7 字母 · 真题 <b>11</b> 次</div>
+          <div class="p-quiz">
+            <div class="p-qfb badf">✗ 你选了 <b>B</b>，正确是 <b>A</b>：<b>vt. 丢弃；放弃，抛弃</b></div>
+            <div class="p-qolist" style="margin-top:9px">
+              <div class="p-qo ok"><span class="qk">A</span><span>vt. 丢弃；放弃，抛弃</span></div>
+              <div class="p-qo bad"><span class="qk">B</span><span>n. 能力；能耐，本领</span></div>
+              <div class="p-qo dim"><span class="qk">C</span><span>a. 有能力的；出色的</span></div>
+              <div class="p-qo dim"><span class="qk">D</span><span>a. 不正常的；变态的</span></div>
+            </div>
+            <div class="p-qmore">▾ 看这个词在真题里的原句和译文</div>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">✕ 退出选择题</span><span class="p-btn yes">下一题 →</span></div>
+          <div class="p-hint">答错的词会在本轮末尾再出一次 · 释义只放在上面那条反馈里</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S06</span>拼写（盲打）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span></div>
+          <span class="p-tier">全部词</span>
+          <span class="p-idx">拼写 <b>1</b> / 12</span>
+          <div class="p-track"><i style="width:8.3%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main" style="justify-content:flex-start;padding-top:8px">
+          <div class="p-qhint">凭记忆把英文拼出来（首字母和字母数给你了）</div>
+          <div class="p-quiz">
+            <div class="p-spz">
+              <div class="p-spz-zh">vt. 丢弃；放弃，抛弃</div>
+              <div class="p-spz-blind">a ＿ ＿ ＿ ＿ ＿ ＿ <em>共 7 个字母</em></div>
+              <div class="p-input">在这里拼英文</div>
+              <div class="p-submit">提交</div>
+            </div>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">✕ 退出拼写</span><span class="p-btn yes">看答案（算不会）</span></div>
+          <div class="p-hint">1 看答案（算不会）· 回车提交 · 拼错会在本轮末尾补考一次</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S07</span>整理页 / 生词本<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-panel">
+          <div class="p-phead">
+            <div class="p-tabs"><span class="p-tab on">不会清单</span><span class="p-tab">会的清单</span></div>
+            <span class="p-mini">关闭</span>
+          </div>
+          <div class="p-scope">这一份 = 「有原文例句的词」里的 8 个词，和顶部数字同口径</div>
+          <div class="p-xp"><span>⬇ 导出这份清单</span><b>Excel · 8 个词 ›</b></div>
+          <div class="p-revbtn"><span>⟳ 把这一篇的 8 个不会词再刷一遍</span><b>开始回炉 ›</b></div>
+          <div class="p-list">
+            <div class="p-row"><span class="k">abandon</span><span class="v">vt. 丢弃；放弃，抛弃</span><span class="n">#1</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">ability</span><span class="v">n. 能力；能耐，本领</span><span class="n">#2</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">able</span><span class="v">a. 有能力的；出色的</span><span class="n">#3</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">abnormal</span><span class="v">a. 不正常的；变态的</span><span class="n">#4</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">aboard</span><span class="v">ad. 在船(车)上；上船</span><span class="n">#5</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">about</span><span class="v">prep. 关于；在…周围</span><span class="n">#6</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">above</span><span class="v">prep. 在…上面；高于</span><span class="n">#7</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">abroad</span><span class="v">ad. (在)国外；到处</span><span class="n">#8</span><span class="x">✕</span></div>
+            <div class="p-row"><span class="k">absence</span><span class="v">n. 缺席，不在场；缺乏</span><span class="n">#9</span><span class="x">✕</span></div>
+            <div class="p-row" style="border-bottom:0"><span class="k">absent</span><span class="v">a. 不在场的；缺乏的</span><span class="n">#10</span><span class="x">✕</span></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S08</span>翻译预测（整页模块）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-pd">
+          <div class="p-pdtop">
+            <div class="p-pdtabs"><span class="p-pdt on">整篇对照</span><span class="p-pdt">句子练</span><span class="p-pdt">生词</span><span class="p-pdt">记录</span></div>
+            <div class="p-pdnav"><span class="p-mini">←</span><span>1 / 16</span><span class="p-mini">→</span></div>
+          </div>
+          <div class="p-pdbody">
+            <div class="p-pdcard">
+              <div class="p-pdmeta"><span class="p-tg src">瑞思拜</span><span class="p-tg">1</span><span class="p-tg">生活·文化</span><span>6 句</span></div>
+              <h3 class="p-pdh1">中国的家宴</h3>
+              <div class="p-pdzh">
+                <p>在中国，家宴往往承载着一家人团聚的愿望。主人根据客人的口味准备菜肴，也会把拿手菜放在桌上。</p>
+                <p>孩子可以帮忙摆碗筷，长辈则讲述过去的生活。比起菜品的数量，人们更看重一起吃饭和交谈的时光。</p>
+                <p>如今，一些家庭在聚餐时主动使用公筷，并根据人数安排饭菜，减少浪费。</p>
+              </div>
+              <div class="p-pdbtn"><span class="p-pdb main">看英文译文</span><span class="p-pdb">拿这篇练句子</span></div>
+              <div class="p-pdsec">
+                <h4>重点短语</h4>
+                <div class="p-phrow"><span class="cn">家宴</span><span class="en">family banquet</span></div>
+                <div class="p-phrow"><span class="cn">承载</span><span class="en">carry</span></div>
+                <div class="p-phrow"><span class="cn">团聚</span><span class="en">get together / family reunion</span></div>
+                <div class="p-phrow"><span class="cn">拿手菜</span><span class="en">signature dish</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S09</span>议论文模板（整页模块）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-pd">
+          <div class="p-pdtop">
+            <div class="p-pdtabs"><span class="p-pdt on">模板范文</span><span class="p-pdt">15 个空怎么填</span><span class="p-pdt">我的生词</span></div>
+          </div>
+          <div class="p-eswrap">
+            <div class="p-espara">
+              <h3>第一段（背景引入 + 驳论观点）</h3>
+              <div class="p-essent">
+                <div class="p-esen">In an era characterized by 【①时代背景】, 【②核心话题】 has become increasingly important in our daily lives.</div>
+                <div class="p-eszh">在一个以【①时代背景】为特征的时代，【②核心话题】在我们的日常生活中变得越来越重要。</div>
+              </div>
+              <div class="p-essent">
+                <div class="p-esen">A common misconception is that 【③错误观点】.</div>
+                <div class="p-eszh">一个常见的错误观念是【③错误观点】。</div>
+              </div>
+              <div class="p-essent">
+                <div class="p-esen">Admittedly, 【④让步内容】.</div>
+                <div class="p-eszh">诚然，【④让步内容】。</div>
+              </div>
+              <div class="p-essent">
+                <div class="p-esen">However, this view overlooks a fundamental fact: 【⑤核心观点】.</div>
+                <div class="p-eszh">然而，这种观点忽略了一个基本事实：【⑤核心观点】。</div>
+              </div>
+            </div>
+            <div class="p-espara">
+              <h3>第二段（核心论证 + 举例递进）</h3>
+              <div class="p-essent">
+                <div class="p-esen">To begin with, 【⑥第一个主要好处】.</div>
+                <div class="p-eszh">首先，【⑥第一个主要好处】。</div>
+              </div>
+              <div class="p-essent">
+                <div class="p-esen">At a deeper level, it helps us develop 【⑦深层能力】, which is essential for personal growth.</div>
+                <div class="p-eszh">从更深层次来看，它帮助我们培养【⑦深层能力】，而这对个人成长至关重要。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S10</span>段落匹配（整页模块）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-pd">
+          <div class="p-pdtop">
+            <div class="p-pdtabs"><span class="p-pdt on">字母段落</span><span class="p-pdt">题目 36–45</span><span class="p-pdt">我标的词</span><span class="p-pdt">记录</span></div>
+            <div class="p-pdnav"><span class="p-mini">←</span><span>1 / 11</span><span class="p-mini">→</span></div>
+          </div>
+          <div class="p-matwrap">
+            <div class="p-matsel"><div style="width:100%;padding:10px 12px;font-size:13px;border:1px solid #e3ded3;border-radius:11px;background:#fff;color:#22201d">2026.06 第3套 · Giving a better phone interview</div></div>
+            <div class="p-pdcard">
+              <div class="p-pdmeta"><span class="p-tg src">2026.06 第3套</span><span>Giving a better phone interview</span><span>74 词</span></div>
+              <div class="p-pmk">段落 A</div>
+              <div class="p-pmtxt">These days, phone interviews are an unavoidable part of the job interview process, and for good reason: They save time and effort. But that doesn't mean that phone calls require zero energy on the part of the candidate. Many companies treat phone screening as the official first round of the hiring process.</div>
+              <div class="p-pdbtn" style="margin-top:8px"><span class="p-pdb">看这段中文</span></div>
+              <div class="p-pdprog"><i style="width:9%"></i></div>
+              <div class="p-pdtip">这段还没记 ｜ 点英文里的词就能标橙，再点一下看中文 · 逐段过要比读整篇快</div>
+              <div class="p-pdact"><span class="no">不会</span><span class="mid">模糊</span><span class="yes">会</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">S11</span>音色面板（浮层态）<em>375 × 812</em></figcaption>
+      <div class="phone">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span><span class="p-mbtn">Passage 2</span></div>
+          <span class="p-idx"><b>12</b> / 4404</span>
+          <div class="p-track"><i style="width:.3%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main">
+          <div class="p-word hot">abandon</div>
+          <div class="p-ph">/ə'bænd(ə)n/</div>
+          <div class="p-sy"><span class="p-syx hot">a'ban'don</span><span class="p-syc">3 音节</span></div>
+          <div class="p-meta">真题原句 · 2024.06 第1套 P1 · 真题累计出现 11 次</div>
+          <div class="p-reveal">显示释义（空格）</div>
+          <div class="p-sent">We need to understand that when we desperately want someone to approve of us, it's being driven by that little kid part of us that is still terrified of <b>abandonment</b>.</div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">不会　8</span><span class="p-btn yes">会　21</span></div>
+          <div class="p-hint" style="margin-top:8px">1 不会 / 2 会 · 进度自动保存、自动同步</div>
+        </div>
+        <div class="p-dim"></div>
+        <div class="p-vcard">
+          <h3>朗读音色</h3>
+          <div class="p-vhint">点一行立刻换用并试读一句。带「自然」标记的是在线神经语音，最像真人。</div>
+          <div class="p-vsec">英文（读句子和单词）</div>
+          <div class="p-vrow on"><span class="nm">在线美音（有道发音）</span><span class="lg">online</span></div>
+          <div class="p-vrow"><span class="nm">Microsoft Aria Online<span class="p-nat">自然</span></span><span class="lg">en-US</span></div>
+          <div class="p-vrow"><span class="nm">Microsoft Guy Online<span class="p-nat">自然</span></span><span class="lg">en-US</span></div>
+          <div class="p-vsec">中文（读译文）</div>
+          <div class="p-vrow on"><span class="nm">Microsoft Xiaoxiao Online<span class="p-nat">自然</span></span><span class="lg">zh-CN</span></div>
+          <div class="p-vnow">当前实际在用：英文 → 在线美音（有道）<br>中文 → Microsoft Xiaoxiao Online</div>
+          <div class="p-vfoot"><span class="p-mini">关闭</span></div>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+<section class="sec" id="states">
+  <div class="sec-head">
+    <div class="sec-no">04</div>
+    <div>
+      <h2>状态画板</h2>
+      <p>四个边界状态：列表为空、词库还在载入、真题例句拉不到（断网）、走到最后一个词。文案全部来自源码与 §12.4 的「关键文案」。</p>
+    </div>
+  </div>
+  <div class="rail">
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">T01</span>空状态<em>375 × 560</em></figcaption>
+      <div class="phone short">
+        <div class="p-panel">
+          <div class="p-phead">
+            <div class="p-tabs"><span class="p-tab on">不会清单</span><span class="p-tab">会的清单</span></div>
+            <span class="p-mini">关闭</span>
+          </div>
+          <div class="p-scope">这一份 = 「全部词」里的 0 个词，和顶部数字同口径</div>
+          <div class="p-empty">本篇还没有标记「不会」的词。<br>背的时候点左边那个红色按钮，它就会进这里。</div>
+          <div class="p-empty" style="border-top:1px dashed #e3ded3;margin-top:6px;padding-top:18px"><span style="display:block;font-size:11px;color:#8b96a1;line-height:1.4;margin-bottom:7px">切到「会的清单」时的空状态：</span>本篇还没有背过词。<br>按顺序往下背，凡是没点「不会」的都会自动进这个清单。</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">T02</span>加载中（骨架屏）<em>375 × 560</em></figcaption>
+      <div class="phone short" style="background:#faf7f0">
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:0 24px">
+          <div style="font-size:15px;color:#857c6e">正在载入词库…</div>
+          <div style="width:140px;height:6px;background:#e8e0d1;border-radius:4px;overflow:hidden"><div style="width:35%;height:100%;background:#0f6f66;border-radius:4px"></div></div>
+          <div style="width:100%;max-width:280px;margin-top:22px;display:flex;flex-direction:column;gap:10px;align-items:center">
+            <div style="width:180px;height:38px;border-radius:10px;background:#efe9dd"></div>
+            <div style="width:120px;height:16px;border-radius:6px;background:#efe9dd"></div>
+            <div style="width:96px;height:22px;border-radius:6px;background:#f1ece1"></div>
+            <div style="width:230px;height:52px;border-radius:12px;background:#efe9dd;margin-top:14px"></div>
+            <div style="width:200px;height:12px;border-radius:6px;background:#f1ece1"></div>
+          </div>
+        </div>
+        <div class="p-hint" style="padding-bottom:14px;color:#a89f90">首屏词表内联，例句进「4500」后才异步载入</div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">T03</span>出错（断网）<em>375 × 560</em></figcaption>
+      <div class="phone short">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span></div>
+          <span class="p-idx"><b>12</b> / 4404</span>
+          <div class="p-track"><i style="width:.3%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main" style="justify-content:flex-start;padding-top:26px">
+          <div class="p-word hot" style="font-size:40px">abandon</div>
+          <div class="p-ph">/ə'bænd(ə)n/</div>
+          <div class="p-sy"><span class="p-syx hot">a'ban'don</span><span class="p-syc">3 音节</span></div>
+          <div class="p-reveal" style="margin-top:20px">显示释义（空格）</div>
+          <div class="p-tr"><span class="pos">vt.</span>丢弃；放弃，抛弃</div>
+          <div class="p-sent" style="text-align:center"><span style="text-decoration:underline;color:#0f6f66">真题例句没载入成功，点这里重试</span></div>
+          <div class="p-sentz" style="text-align:center">（例句库 ex.json 没拿到，单词卡照常可判）</div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">不会　8</span><span class="p-btn yes">会　21</span></div>
+          <div style="display:flex;justify-content:center;margin-top:12px"><span style="position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:3;background:#2b2a27;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;white-space:nowrap">云端连不上，本地照常使用</span></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="board">
+      <figcaption class="cap"><span class="no">T04</span>到底了（最后一个词）<em>375 × 560</em></figcaption>
+      <div class="phone short">
+        <div class="p-bar">
+          <div class="p-modes"><span class="p-mbtn on">4500 正序</span><span class="p-mbtn">Passage 1</span></div>
+          <span class="p-idx"><b>4404</b> / 4404</span>
+          <div class="p-track"><i style="width:100%"></i></div>
+          <div class="p-chipwrap"><span class="p-chip">不会 <b>8</b></span><span class="p-chip">会 <b>21</b></span></div>
+        </div>
+        <div class="p-main" style="justify-content:flex-start;padding-top:20px">
+          <div class="p-word hot" style="font-size:40px">ability</div>
+          <div class="p-ph">/ə'bɪlɪtɪ/</div>
+          <div class="p-sy"><span class="p-syx hot">a'bi'li'ty</span><span class="p-syc">4 音节</span></div>
+          <div class="p-meta" style="font-size:12.5px">真题原句 · 2026.06 第2套 长篇 · 真题累计出现 89 次</div>
+          <div class="p-reveal" style="margin-top:14px">显示释义（空格）</div>
+          <div class="p-sent">Dementia refers to a loss of multiple mental <b>abilities</b> such as memory and logical reasoning.</div>
+          <div style="display:flex;justify-content:center;margin-top:14px"><span style="position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:3;background:#2b2a27;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;white-space:nowrap">已经是最后一个词了，去清单看看或点重置</span></div>
+        </div>
+        <div class="p-foot">
+          <div class="p-actions"><span class="p-btn no">不会　8</span><span class="p-btn yes">会　21</span></div>
+          <div class="p-hint">再点「下一词」不会再跳，只会重复这条提示</div>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<footer class="foot">
+  <b>说明</b> · 画板内容取自 app.html 的真实样式，文案为界面原文，未做二次创作。示例单词（abandon / absorb / ability…）与真题例句、翻译预测篇目、议论文模板段、段落匹配原文均来自 <b>005.源码</b> 内的词表与数据文件；色值、字号、圆角、阴影为源码实际取值。共 17 块画板：1 块令牌、1 块组件、11 屏界面、4 屏状态。
+</footer>
+</body>
+</html>
